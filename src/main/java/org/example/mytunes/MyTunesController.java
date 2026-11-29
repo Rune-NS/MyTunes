@@ -1,6 +1,7 @@
 package org.example.mytunes;
 
 import javafx.application.Platform;
+import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -128,7 +129,7 @@ public class MyTunesController {
         titleSongs.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getTitle()));
         artistSongs.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getArtist()));
         categorySongs.setCellValueFactory(data ->  new SimpleStringProperty(data.getValue().getCategory()));
-        //timePlaylists.setCellValueFactory(data -> new SimpleIntegerProperty(data.getValue().
+        timeSongs.setCellValueFactory(data -> new SimpleIntegerProperty(data.getValue().getDuration()).asObject());
 
     }
 
@@ -337,6 +338,7 @@ public class MyTunesController {
 
     @FXML
     void songsNew(ActionEvent event) {
+        //Stiller vinduet op med sine tekst felter og combobox
         this.valgt = null;
         Dialog<ButtonType> dialogvindue = new Dialog<>();
         dialogvindue.setTitle("Add or Edit Song");
@@ -351,8 +353,9 @@ public class MyTunesController {
         artistfelt.setPromptText("Artist");
         CategoryComboBox.setPromptText("Category");
         timefelt.setPromptText("Time"); //Brug et biblotek som kan hente meta data fra mp3 eller wav filen og så sætte det ind i kolonde for brugeren. Og lav feltet ikke redigerbart.
-        //setter feltet til at det ikke kan redigeres af brugeren
+        //Setter feltet til at det ikke kan redigeres af brugeren, fordi vi via jaudiotagger henter længden af sangen.
         timefelt.setEditable(false);
+        //Setter FileChooser op med filter på mp3 og wav filer.
         FileChooser filechooser = new FileChooser();
         Button b = new Button("Fil");
         b.setOnAction((event1) -> {
@@ -360,7 +363,7 @@ public class MyTunesController {
             if (mappe.isDirectory()) {
                 filechooser.setInitialDirectory(mappe);
             }
-            //sætter stifinderen til at vise mp3 og wav filer
+            //Sætter stifinderen til at vise mp3 og wav filer
             FileChooser.ExtensionFilter lydFilter = new FileChooser.ExtensionFilter("Lydfilter", "*.mp3", "*.wav");
             filechooser.getExtensionFilters().add(lydFilter);
 
@@ -379,7 +382,8 @@ public class MyTunesController {
                 System.out.println("Choose a category");
                 return;
             }
-
+            //Tjekker at der er valgt en fil og det er en mp3 eller wav.
+            //Samt vis det er ok opratter en ny sang.
             try {
                 //gør obs på at man skal vælge en fil for at oprette en ny sang.
                 if (this.valgt == null) {
