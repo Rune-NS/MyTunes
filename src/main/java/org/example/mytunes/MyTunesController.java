@@ -14,18 +14,33 @@ import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.MediaPlayer.Status;
 import javafx.stage.FileChooser;
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Optional;
+import org.jaudiotagger.audio.AudioFile;
+import org.jaudiotagger.audio.AudioFileIO;
+import org.jaudiotagger.audio.AudioHeader;
+import org.jaudiotagger.audio.exceptions.CannotReadException;
+import org.jaudiotagger.audio.exceptions.InvalidAudioFrameException;
+import org.jaudiotagger.audio.exceptions.ReadOnlyFileException;
+import org.jaudiotagger.tag.TagException;
 
 public class MyTunesController {
 
+    //
     private Label welcomeText;
+    //den fil brugeren vælger
     private File valgt;
     private MediaPlayer mp;
+    //
     private boolean stopRequested = false;
+    //
     private boolean atEndOfMedia = false;
+    //listerne som holder henholdsvis alle sange og playlister
     private final ObservableList<Song> songs = FXCollections.observableArrayList();
     private final ObservableList<Playlist> playlists = FXCollections.observableArrayList();
+    // den tid som Jaudiotagger trækker ud af den valgt fil
+    private int valgtTid;
 
     @FXML
     private TableColumn<Song, String> artistSongs;
@@ -340,6 +355,7 @@ public class MyTunesController {
     void songsNew(ActionEvent event) {
         //Stiller vinduet op med sine tekst felter og combobox
         this.valgt = null;
+        valgtTid = 0;
         Dialog<ButtonType> dialogvindue = new Dialog<>();
         dialogvindue.setTitle("Add or Edit Song");
         dialogvindue.setHeaderText("New Song");
@@ -352,7 +368,7 @@ public class MyTunesController {
         titelfelt.setPromptText("Titel");
         artistfelt.setPromptText("Artist");
         CategoryComboBox.setPromptText("Category");
-        timefelt.setPromptText("Time"); //Brug et biblotek som kan hente meta data fra mp3 eller wav filen og så sætte det ind i kolonde for brugeren. Og lav feltet ikke redigerbart.
+        timefelt.setPromptText("Time");
         //Setter feltet til at det ikke kan redigeres af brugeren, fordi vi via jaudiotagger henter længden af sangen.
         timefelt.setEditable(false);
         //Setter FileChooser op med filter på mp3 og wav filer.
@@ -369,7 +385,22 @@ public class MyTunesController {
 
             File fil = filechooser.showOpenDialog(b.getScene().getWindow());
             if (fil != null) {
-                this.valgt = fil;
+                try {
+                    //trækker lydfilen ud og finde dens længde
+                    AudioFile lydfil = AudioFileIO.read(fil);
+                    AudioHeader header = lydfil.getAudioHeader();
+                    //omregner den fra sekunder til formateret tid fx 0:00
+                    int sekunder = header.getTrackLength();
+                    valgtTid = sekunder;
+                    this.valgt = fil;
+                    timefelt.setText(formatTime(valgtTid));
+                    //Skal bruge alle 5 catch (Krav fra Jaudiotagger)
+                } catch (CannotReadException | IOException | TagException | ReadOnlyFileException | InvalidAudioFrameException e) {
+                    visFejl("File could not be read");
+                    this.valgt = null;
+                    valgtTid = 0;
+                    timefelt.clear();
+                }
             }
         });
 
@@ -394,8 +425,9 @@ public class MyTunesController {
                 if (!navn.endsWith(".mp3")&& !navn.endsWith(".wav")) {
                     throw new UgyldigFilException("Fil must be mp3 or wav");
                 }
-                //laver det som står i timefelt om til en int.
-                int time = 10; //skal erstattes af jaudiotagger.
+
+                //Laver det som står i timefelt om til en int. (Her få vi filens længde i sekunder)
+                int time = valgtTid;
                 String musik = this.valgt.getName();
                 Song ny = new Song(titelfelt.getText(), artistfelt.getText(), CategoryComboBox.getValue(), time, musik);
                 songs.add(0, ny);
@@ -415,6 +447,10 @@ public class MyTunesController {
         //elevliste opgave?
     }
 
+    /*
+    Den her metode bruges til at når brugeren vælger en fil som er ugyldig
+    fanges den og viser brugeren en besked som man skriver i parrameterne
+    */
     public void visFejl(String besked) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("Fejl");
