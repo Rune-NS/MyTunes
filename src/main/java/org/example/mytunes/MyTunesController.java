@@ -145,7 +145,7 @@ public class MyTunesController {
         artistSongs.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getArtist()));
         categorySongs.setCellValueFactory(data ->  new SimpleStringProperty(data.getValue().getCategory()));
         timeSongs.setCellValueFactory(data -> new SimpleIntegerProperty(data.getValue().getDuration()).asObject());
-
+        timeSongs.setCellValueFactory(data -> new SimpleIntegerProperty(data.getValue().getDuration()).asObject());
     }
 
     //Ændrer sekunder til minutter og sekunder (m:ss)
@@ -340,7 +340,7 @@ public class MyTunesController {
                 s1.setTitle(titelfelt.getText());
                 s1.setArtist(artistfelt.getText());
                 s1.setCategory(CategoryComboBox.getValue());
-                //s1.getMusik();
+                s1.getMusik();
 
                 songs.remove(s1);
                 songsTable.getSortOrder().clear();
