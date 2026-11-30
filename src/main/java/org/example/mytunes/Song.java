@@ -14,6 +14,7 @@ public class Song {
         this.artist = artist;
         this.category = category;
         this.duration = duration;
+        this.musik = musik;
     }
 
     public void setTitle(String title) {
