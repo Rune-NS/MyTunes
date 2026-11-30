@@ -301,8 +301,8 @@ public class MyTunesController {
         if (s1 != null) {
             this.valgt = null;
             Dialog<ButtonType> dialogvindue = new Dialog<>();
-            dialogvindue.setTitle("Add or Edit Song");
-            dialogvindue.setHeaderText("New Song");
+            dialogvindue.setTitle("Edit Song");
+            dialogvindue.setHeaderText("Edit Song");
             dialogvindue.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
             ComboBox<String> CategoryComboBox = new ComboBox<>();
             TextField titelfelt = new TextField();
@@ -357,7 +357,7 @@ public class MyTunesController {
         this.valgt = null;
         valgtTid = 0;
         Dialog<ButtonType> dialogvindue = new Dialog<>();
-        dialogvindue.setTitle("Add or Edit Song");
+        dialogvindue.setTitle("Add Song");
         dialogvindue.setHeaderText("New Song");
         dialogvindue.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
         ComboBox<String> CategoryComboBox = new ComboBox<>();
@@ -414,16 +414,16 @@ public class MyTunesController {
                 return;
             }
             //Tjekker at der er valgt en fil og det er en mp3 eller wav.
-            //Samt vis det er ok opratter en ny sang.
+            //Viser også om det er OK  at oprette en ny sang.
             try {
                 //gør obs på at man skal vælge en fil for at oprette en ny sang.
                 if (this.valgt == null) {
                     throw new UgyldigFilException("Choose a sound fil");
                 }
-                //sørger for at man bliver gjort obs på man skal vælge mp3 eller wav.
+                //sørger for at man bliver gjort obs på at man skal vælge mp3 eller wav.
                 String navn = this.valgt.getName().toLowerCase();
                 if (!navn.endsWith(".mp3")&& !navn.endsWith(".wav")) {
-                    throw new UgyldigFilException("Fil must be mp3 or wav");
+                    throw new UgyldigFilException("File must be mp3 or wav.");
                 }
 
                 //Laver det som står i timefelt om til en int. (Her få vi filens længde i sekunder)
