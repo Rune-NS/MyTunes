@@ -82,7 +82,7 @@ public class MyTunesController {
     private TableColumn<Playlist, String> timePlaylists;
 
     @FXML
-    private TableColumn<Song, Integer> timeSongs;
+    private TableColumn<Song, String> timeSongs;
 
     @FXML
     private TableColumn<Song, String> titleSongs;
@@ -144,8 +144,8 @@ public class MyTunesController {
         titleSongs.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getTitle()));
         artistSongs.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getArtist()));
         categorySongs.setCellValueFactory(data ->  new SimpleStringProperty(data.getValue().getCategory()));
-        timeSongs.setCellValueFactory(data -> new SimpleIntegerProperty(data.getValue().getDuration()).asObject());
-        timeSongs.setCellValueFactory(data -> new SimpleIntegerProperty(data.getValue().getDuration()).asObject());
+        timeSongs.setCellValueFactory(data -> new SimpleStringProperty(formatTime(data.getValue().getDuration())));
+
     }
 
     //Ændrer sekunder til minutter og sekunder (m:ss)
@@ -424,7 +424,7 @@ public class MyTunesController {
         b.setOnAction((event1) -> {
             File mappe = new File("Musik");
             if (mappe.isDirectory()) {
-                filechooser.setInitialDirectory(mappe);
+                filechooser.setInitialDirectory(new File("/Musik"));
             }
             //Sætter stifinderen til at vise mp3 og wav filer
             FileChooser.ExtensionFilter lydFilter = new FileChooser.ExtensionFilter("Lydfilter", "*.mp3", "*.wav");
