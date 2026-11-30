@@ -61,7 +61,7 @@
                   <TableView fx:id="playlistsTable" prefHeight="670.0" prefWidth="512.0">
                     <columns>
                       <TableColumn fx:id="namePlaylists" prefWidth="170.66" text="Name" />
-                      <TableColumn fx:id="songsPlaylists" prefWidth="170.66" text="Songe" />
+                      <TableColumn fx:id="songsPlaylists" prefWidth="170.66" text="Songs" />
                         <TableColumn fx:id="timePlaylists" prefWidth="170.66" text="Time" />
                     </columns>
                      <VBox.margin>
