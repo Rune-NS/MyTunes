@@ -291,7 +291,21 @@ public class MyTunesController {
 
     @FXML
     void songsDelete(ActionEvent event) {
-        //elevliste opgave
+        int selectedIndex = songsTable.getSelectionModel().getSelectedIndex();
+
+        if (selectedIndex < 0) {
+            new Alert(Alert.AlertType.WARNING, "Select a song to delete.").showAndWait();
+            return;
+        }
+
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION, "Are you sure you want to delete this song?", ButtonType.YES, ButtonType.NO);
+        confirm.setHeaderText(null);
+
+        Optional<ButtonType> result = confirm.showAndWait();
+
+        if (result.isPresent() && result.get() == ButtonType.YES) {
+            songs.remove(selectedIndex);
+        }
     }
 
     //Gør at man kan ændre en sangs navn, kategori, og hvilken lydfil den bruger
