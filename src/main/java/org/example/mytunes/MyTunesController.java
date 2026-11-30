@@ -375,9 +375,9 @@ public class MyTunesController {
         FileChooser filechooser = new FileChooser();
         Button b = new Button("Fil");
         b.setOnAction((event1) -> {
-            File mappe = new File("Musik");
+            File mappe = new File("/");
             if (mappe.isDirectory()) {
-                filechooser.setInitialDirectory(new File("/Musik"));
+                filechooser.setInitialDirectory(new File("/"));
             }
             //Sætter stifinderen til at vise mp3 og wav filer
             FileChooser.ExtensionFilter lydFilter = new FileChooser.ExtensionFilter("Lydfilter", "*.mp3", "*.wav");
@@ -414,7 +414,7 @@ public class MyTunesController {
                 return;
             }
             //Tjekker at der er valgt en fil og det er en mp3 eller wav.
-            //Viser også om det er OK  at oprette en ny sang.
+            //Viser også om det er OK at oprette en ny sang.
             try {
                 //gør obs på at man skal vælge en fil for at oprette en ny sang.
                 if (this.valgt == null) {
