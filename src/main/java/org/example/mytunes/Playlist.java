@@ -27,7 +27,11 @@ public class Playlist {
     }
 
     public int getTotalDuration() {
-        return totalDuration;
+        int sum = 0;
+        for (Song s : playlistSongs) {
+            sum += s.getDuration();
+        }
+        return sum;
     }
 
     public void addSong(Song s) {

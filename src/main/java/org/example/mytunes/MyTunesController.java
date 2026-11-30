@@ -294,60 +294,107 @@ public class MyTunesController {
         //elevliste opgave
     }
 
+    //Gør at man kan ændre en sangs navn, kategori, og hvilken lydfil den bruger
     @FXML
     void songsEdit(ActionEvent event) {
-        Song s1 = this.songsTable.getSelectionModel().getSelectedItem();
+        //Finder ud af hvilken sang man skal ændre i
+        Song s1 = songsTable.getSelectionModel().getSelectedItem();
 
-        if (s1 != null) {
-            this.valgt = null;
-            Dialog<ButtonType> dialogvindue = new Dialog<>();
-            dialogvindue.setTitle("Edit Song");
-            dialogvindue.setHeaderText("Edit Song");
-            dialogvindue.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
-            ComboBox<String> CategoryComboBox = new ComboBox<>();
-            TextField titelfelt = new TextField();
-            TextField artistfelt = new TextField();
-            CategoryComboBox.getItems().addAll("Pop", "Rock", "Hip Hop", "Rap", "Jazz", " Blues", "Electronic music", "Classical musik", "Country", "Reggae");
-            TextField timefelt = new TextField();
-            titelfelt.setText(s1.getTitle());
-            artistfelt.setText(s1.getArtist());
-            CategoryComboBox.setValue(s1.getCategory());
-            timefelt.setPromptText("Time"); //Brug et biblotek som kan hente meta data fra mp3 eller wav filen og så sætte det ind i kolonde for brugeren. Og lav feltet ikke redigerbart.
-            //setter feltet til at det ikke kan redigeres af brugeren
-            timefelt.setEditable(false);
-            FileChooser filechooser = new FileChooser();
-            Button b = new Button("Fil");
-            b.setOnAction((event1) -> {
-                File mappe = new File("Musik");
-                if (mappe.isDirectory()) {
-                    filechooser.setInitialDirectory(mappe);
-                }
-                //sætter stifinderen til at vise mp3 og wav filer
-                FileChooser.ExtensionFilter lydFilter = new FileChooser.ExtensionFilter("Lydfilter", "*.mp3", "*.wav");
-                filechooser.getExtensionFilters().add(lydFilter);
+        //Hvis man ikke vælger noget, bliver brugeren advaret og stoppet
+        if (s1 == null) {
+            new Alert(Alert.AlertType.WARNING, "Please select a song to edit.").showAndWait();
+            return;
+        }
 
-                File fil = filechooser.showOpenDialog(b.getScene().getWindow());
-                if (fil != null) {
+        //Resetter "picked file" stadiet, og bruger filens default duration
+        this.valgt = null;
+        valgtTid = s1.getDuration();
+
+        //Laver selve dialog vinduet
+        Dialog<ButtonType> dialogvindue = new Dialog<>();
+        dialogvindue.setTitle("Edit Song");
+        dialogvindue.setHeaderText("Edit Song");
+        dialogvindue.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        //Laver en liste af musik kategorier som brugeren kan vælge fra
+        ComboBox<String> CategoryComboBox = new ComboBox<>();
+        CategoryComboBox.getItems().addAll("Blues", "Classical", "Country", "Electronic", "Hip Hop", "Jazz", "Pop", "Rap", "Reggae", "Rock");
+
+        //Sørger for at programmet viser de data der allerede står i det oprettede objekt
+        TextField titelfelt = new TextField(s1.getTitle());
+        TextField artistfelt = new TextField(s1.getArtist());
+        CategoryComboBox.setValue(s1.getCategory());
+
+        //Sørger for at programmet viser den valgte fils længde i m:ss tidsformat
+        //Den er ikke editable fordi programmet tager filens længde direkte fra filen
+        TextField timefelt = new TextField(formatTime(s1.getDuration()));
+        timefelt.setEditable(false);
+
+        //Laver selve file chooser, som starter i maskinens rod ("/")
+        //Kun .mp3 og .wav filer kan vælges
+        FileChooser filechooser = new FileChooser();
+        File mappe = new File("/");
+        if (mappe.isDirectory()) {
+            filechooser.setInitialDirectory(mappe);
+        }
+        filechooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Sound Files", "*.mp3", "*.wav"));
+
+        //Styrer det der sker når man klikker på "File" knappen
+        Button b = new Button("File");
+        b.setOnAction(event1 -> {
+            //Åbner file chooser oven på dialog vinduet
+            File fil = filechooser.showOpenDialog(b.getScene().getWindow());
+            if (fil != null) {
+                try {
+                    //Her får jaudiotagger lov til at læse filen og få dens længde i sekunder
+                    AudioFile lydfil = AudioFileIO.read(fil);
+                    AudioHeader header = lydfil.getAudioHeader();
+                    valgtTid = header.getTrackLength();
+                    //Her husker programmet den nye fil og viser dens længe i "Time" feltet
                     this.valgt = fil;
+                    timefelt.setText(formatTime(valgtTid));
+                } catch (CannotReadException | IOException | TagException | ReadOnlyFileException | InvalidAudioFrameException e) {
+                    //Fremgangsmåden vis der skulle gå noget galt i programmet, såsom en forkert filtype
+                    //jaudiotagger KRÆVER at alle disse exceptions er inkluderet
+                    visFejl("File could not be read.");
+                    this.valgt = null;
+                    valgtTid = s1.getDuration();
+                    timefelt.setText(formatTime(valgtTid));
                 }
-            });
-
-            dialogvindue.getDialogPane().setContent(new VBox(10.0, titelfelt, artistfelt, CategoryComboBox, b, timefelt));
-            Optional<ButtonType> knap = dialogvindue.showAndWait();
-
-            if (knap.isPresent() && knap.get() == ButtonType.OK) {
-
-                s1.setTitle(titelfelt.getText());
-                s1.setArtist(artistfelt.getText());
-                s1.setCategory(CategoryComboBox.getValue());
-                s1.getMusik();
-
-                songs.remove(s1);
-                songsTable.getSortOrder().clear();
-                songs.add(0, s1);
-                songsTable.getSelectionModel().select(s1);
-
             }
+        });
+
+        //Uden denne linje ville dialog vinduet være tomt
+        dialogvindue.getDialogPane().setContent(new VBox(10.0, titelfelt, artistfelt, CategoryComboBox, b, timefelt));
+
+        //Programmet sættes på pause indtil brugeren klikker på "OK" knappen
+        Optional<ButtonType> knap = dialogvindue.showAndWait();
+
+        //Gemmer ændringerne, men kun hvis brugeren har klikket på "OK"
+        //Hvis brugeren klikker på "Cancel" kasseres alle ændringer
+        if (knap.isPresent() && knap.get() == ButtonType.OK) {
+            //Her bliver ændringerne valideret og der tjekkes om de passer
+            if (titelfelt.getText().trim().isEmpty() || CategoryComboBox.getValue() == null) {
+                visFejl("A song needs a title and a category.");
+                return;
+            }
+
+            //Disse tre værdier bliver altid opdateret
+            s1.setTitle(titelfelt.getText());
+            s1.setArtist(artistfelt.getText());
+            s1.setCategory(CategoryComboBox.getValue());
+
+            //Filnavnet skal kun opdateres hvis en NY fil blev valgt
+            if (this.valgt != null) {
+                s1.setMusik(this.valgt.getName());
+                s1.setDuration(valgtTid);
+            }
+
+            //Tabellen bliver opdateret med de nye ændringer
+            //Den sang som blev ændret bliver sendt til toppen og highlighted, så brugeren kan se hvilken sang der blev ændret
+            songs.remove(s1);
+            songs.add(0, s1);
+            songsTable.getSelectionModel().select(s1);
         }
     }
 
@@ -363,7 +410,7 @@ public class MyTunesController {
         ComboBox<String> CategoryComboBox = new ComboBox<>();
         TextField titelfelt = new TextField();
         TextField artistfelt = new TextField();
-        CategoryComboBox.getItems().addAll("Pop", "Rock", "Hip Hop", "Rap", "Jazz", " Blues", "Electronic music", "Classical musik", "Country", "Reggae");
+        CategoryComboBox.getItems().addAll("Blues", "Classical", "Country", "Electronic", "Hip Hop", "Jazz", "Pop", "Rap", "Reggae", "Rock");
         TextField timefelt = new TextField();
         titelfelt.setPromptText("Titel");
         artistfelt.setPromptText("Artist");
