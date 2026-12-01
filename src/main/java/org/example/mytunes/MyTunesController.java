@@ -1,6 +1,7 @@
 package org.example.mytunes;
 
 import javafx.application.Platform;
+import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -38,6 +39,7 @@ public class MyTunesController {
     //listerne som holder henholdsvis alle sange og playlister
     private final ObservableList<Song> songs = FXCollections.observableArrayList();
     private final ObservableList<Playlist> playlists = FXCollections.observableArrayList();
+    private final ObservableList<Song> playlistSongView = FXCollections.observableArrayList();
     // den tid som Jaudiotagger trækker ud af den valgt fil
     private int valgtTid;
 
@@ -51,10 +53,10 @@ public class MyTunesController {
     private TableColumn<Playlist, String> namePlaylists;
 
     @FXML
-    private TableColumn<Playlist, Song> nameSongsOnPlaylists;
+    private TableColumn<Song, String> nameSongsOnPlaylists;
 
     @FXML
-    private TableColumn<Playlist, Integer> numberSongsOnPlaylists;
+    private TableColumn<Song, Integer> numberSongsOnPlaylists;
 
     @FXML
     private Button playPauseButten;
@@ -63,7 +65,7 @@ public class MyTunesController {
     private TableView<Playlist> playlistsTable;
 
     @FXML
-    private TableView<Playlist> songsOnPlaylistTable;
+    private TableView<Song> songsOnPlaylistTable;
 
     @FXML
     private TableColumn<Playlist, String> songsPlaylists;
@@ -144,6 +146,12 @@ public class MyTunesController {
         artistSongs.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getArtist()));
         categorySongs.setCellValueFactory(data ->  new SimpleStringProperty(data.getValue().getCategory()));
         timeSongs.setCellValueFactory(data -> new SimpleStringProperty(formatTime(data.getValue().getDuration())));
+
+        //Binder Sangen til songsOnPlaylistTable
+        songsOnPlaylistTable.setItems(playlistSongView);
+
+        numberSongsOnPlaylists.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(songsOnPlaylistTable.getItems().indexOf(numberSongsOnPlaylists) + 1)); //Den giver samme nummer til alle...
+        namePlaylists.setCellValueFactory(data -> new SimpleStringProperty(String.valueOf(data.getValue().getName()))); //den viser ikke navnet på sange (fordi det hedder titel men kan ikke tilgå titel)...
 
     }
 
@@ -501,9 +509,11 @@ public class MyTunesController {
     @FXML
     void songsOnPlayListAdd(ActionEvent event) {
 
-        if (playlistsTable.getSelectionModel().getSelectedItem() != null && songsTable.getSelectionModel().getSelectedItem() != null) {
-            songsOnPlaylistTable.getItems().add(playlistsTable.getSelectionModel().getSelectedItem().addSong(songsTable.getSelectionModel().getSelectedItem()));
-            songsOnPlaylistTable.refresh();
+        Playlist valgtPlayliste = playlistsTable.getSelectionModel().getSelectedItem();
+        Song valgtSong = songsTable.getSelectionModel().getSelectedItem();
+        if (valgtPlayliste != null && valgtSong != null) {
+            valgtPlayliste.addSong(valgtSong);
+            playlistSongView.setAll(valgtPlayliste.getSongs());
         }
 
     }

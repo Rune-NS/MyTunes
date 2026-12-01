@@ -34,10 +34,10 @@ public class Playlist {
         return sum;
     }
 
-    public Playlist addSong(Song s) {
+    public Song addSong(Song s) {
         playlistSongs.add(s);
         totalDuration += s.getDuration();
-        return ;
+        return s;
     }
 
     public void setSongs(ArrayList<Song> songs) {
