@@ -256,7 +256,6 @@ public class MyTunesController {
         TextField navnefelt = new TextField();
         navnefelt.setPromptText("Name");
 
-
         dialogvindue.getDialogPane().setContent(new VBox(10.0, navnefelt));
         Platform.runLater(navnefelt::requestFocus);
         Optional<ButtonType> knap = dialogvindue.showAndWait();
@@ -287,20 +286,24 @@ public class MyTunesController {
             mp.dispose();
         }
 
+        //Viser en fejl hvis den fil du prøver at spille ikke længere eksisterer
         File file = new File(song.getMusik());
         if (!file.exists()) {
             visFejl("The sound file could not be found.");
             return;
         }
 
+        //Laver en ny mediaplayer hver gang du highlighter en ny sang
         mp = new MediaPlayer(new Media(file.toURI().toString()));
         mp.setVolume(volumeSlider.getValue() / 100.0);
 
+        //Styrer at knappen ændrer udseende når man klikker på den, og om den afspiller noget
         mp.setOnPlaying(() -> playPauseButten.setText("⏸"));
         mp.setOnPaused(() -> playPauseButten.setText("▶"));
         mp.setOnStopped(() -> playPauseButten.setText("▶"));
         mp.setOnEndOfMedia(() -> mp.stop());
 
+        //Opdaterer navnet på teksten alt efter hvad titlen på den sang du har highlighted er
         currentlyPlayingName.setText(song.getTitle());
         playPauseButten.setText("▶");
     }
