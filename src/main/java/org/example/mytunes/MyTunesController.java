@@ -1,7 +1,6 @@
 package org.example.mytunes;
 
 import javafx.application.Platform;
-import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -415,6 +414,7 @@ public class MyTunesController {
     @FXML
     void songsNew(ActionEvent event) {
         //Stiller vinduet op med sine tekst felter og combobox
+        //Henter den valgte fils tid og formatere den til mm:ss.
         this.valgt = null;
         valgtTid = 0;
         Dialog<ButtonType> dialogvindue = new Dialog<>();
@@ -501,11 +501,16 @@ public class MyTunesController {
     @FXML
     void songsOnPlayListAdd(ActionEvent event) {
 
+        if (playlistsTable.getSelectionModel().getSelectedItem() != null && songsTable.getSelectionModel().getSelectedItem() != null) {
+            songsOnPlaylistTable.getItems().add(playlistsTable.getSelectionModel().getSelectedItem().addSong(songsTable.getSelectionModel().getSelectedItem()));
+            songsOnPlaylistTable.refresh();
+        }
+
     }
 
     @FXML
     void songsOnPlaylistDelete(ActionEvent event) {
-        //elevliste opgave?
+
     }
 
     /*
