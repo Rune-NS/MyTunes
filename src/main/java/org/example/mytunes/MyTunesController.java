@@ -554,10 +554,7 @@ public class MyTunesController {
             songsOnPlaylistTable.getItems().add(s);
             playlistsTable.refresh();
         }
-        /*if (playlistsTable.getSelectionModel().getSelectedItem() != null && songsTable.getSelectionModel().getSelectedItem() != null) {
-            songsOnPlaylistTable.getItems().add(playlistsTable.getSelectionModel().getSelectedItem().addSong(songsTable.getSelectionModel().getSelectedItem()));
-            songsOnPlaylistTable.refresh();
-        }*/
+
 
     }
 
