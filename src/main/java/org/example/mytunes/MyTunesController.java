@@ -1,7 +1,6 @@
 package org.example.mytunes;
 
 import javafx.application.Platform;
-import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -39,7 +38,6 @@ public class MyTunesController {
     //listerne som holder henholdsvis alle sange og playlister
     private final ObservableList<Song> songs = FXCollections.observableArrayList();
     private final ObservableList<Playlist> playlists = FXCollections.observableArrayList();
-    private final ObservableList<Song> playlistSongView = FXCollections.observableArrayList();
     // den tid som Jaudiotagger trækker ud af den valgt fil
     private int valgtTid;
 
@@ -56,7 +54,7 @@ public class MyTunesController {
     private TableColumn<Song, String> nameSongsOnPlaylists;
 
     @FXML
-    private TableColumn<Song, Integer> numberSongsOnPlaylists;
+    private TableColumn<Song, String> numberSongsOnPlaylists;
 
     @FXML
     private Button playPauseButten;
@@ -556,6 +554,10 @@ public class MyTunesController {
             songsOnPlaylistTable.getItems().add(s);
             playlistsTable.refresh();
         }
+        /*if (playlistsTable.getSelectionModel().getSelectedItem() != null && songsTable.getSelectionModel().getSelectedItem() != null) {
+            songsOnPlaylistTable.getItems().add(playlistsTable.getSelectionModel().getSelectedItem().addSong(songsTable.getSelectionModel().getSelectedItem()));
+            songsOnPlaylistTable.refresh();
+        }*/
 
     }
 
