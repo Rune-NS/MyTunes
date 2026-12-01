@@ -107,11 +107,11 @@ public class MyTunesController {
             }
         });
 
-        //Laver en mediaplayer og styrer play/pause
-        Media media = new Media(getClass().getResource("sample-3s.mp3").toString());
-        mp = new MediaPlayer(media);
-
+        //Styrer play/pause
         playPauseButten.setOnAction(e -> {
+            if (mp == null) {
+                return;
+            }
             Status status = mp.getStatus();
 
             if (status == Status.UNKNOWN || status == Status.HALTED) {
@@ -125,12 +125,6 @@ public class MyTunesController {
                 mp.pause();
             }
         });
-
-        //Sørger for at knappen ændrer udseende når man klikker på den, og mens noget musik spiller
-        mp.setOnPlaying(() -> playPauseButten.setText("⏸"));
-        mp.setOnPaused(() -> playPauseButten.setText("▶"));
-        mp.setOnStopped(() -> playPauseButten.setText("▶"));
-        mp.setOnEndOfMedia(() -> mp.stop());
 
         //Binder playlists til playlistsTable
         playlistsTable.setItems(playlists);
@@ -147,12 +141,34 @@ public class MyTunesController {
         categorySongs.setCellValueFactory(data ->  new SimpleStringProperty(data.getValue().getCategory()));
         timeSongs.setCellValueFactory(data -> new SimpleStringProperty(formatTime(data.getValue().getDuration())));
 
-        //Binder Sangen til songsOnPlaylistTable
-        songsOnPlaylistTable.setItems(playlistSongView);
+        //Binder songs der er på en playliste til songsOnPlaylistTable
+        nameSongsOnPlaylists.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getTitle()));
+        numberSongsOnPlaylists.setCellValueFactory(data -> new SimpleStringProperty(String.valueOf(songsOnPlaylistTable.getItems().indexOf(data.getValue()) + 1)));
 
-        numberSongsOnPlaylists.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(songsOnPlaylistTable.getItems().indexOf(numberSongsOnPlaylists) + 1)); //Den giver samme nummer til alle...
-        namePlaylists.setCellValueFactory(data -> new SimpleStringProperty(String.valueOf(data.getValue().getName()))); //den viser ikke navnet på sange (fordi det hedder titel men kan ikke tilgå titel)...
+        //Sørger for at den playliste man har highlighted viser sine sange i det tabel i midten
+        playlistsTable.getSelectionModel().selectedItemProperty().addListener((obs, old, p) -> {
+            songsOnPlaylistTable.setItems(p == null ? FXCollections.observableArrayList() : FXCollections.observableArrayList(p.getSongs()));
+        });
 
+        //Listener på "Songs" table, altså der hvor alle sangene ligger
+        //obs = den property som bliver observed
+        //oldSong = den forrige sang man valgte
+        //newSong = den nuværende og nyeste sang man har valgt
+        songsTable.getSelectionModel().selectedItemProperty().addListener((obs, oldSong, newSong) -> {
+            if (newSong != null) {
+                songsOnPlaylistTable.getSelectionModel().clearSelection();
+                loadSong(newSong);
+            }
+        });
+
+        //Listener på "Songs on Playlist" table, altså de sangene i en valgt playlist
+        //Virker på samme måde som de listeners ovenover, men med tabellernes roller byttet om
+        songsOnPlaylistTable.getSelectionModel().selectedItemProperty().addListener((obs, oldSong, newSong) -> {
+            if (newSong != null) {
+                songsTable.getSelectionModel().clearSelection();
+                loadSong(newSong);
+            }
+        });
     }
 
     //Ændrer sekunder til minutter og sekunder (m:ss)
@@ -264,6 +280,31 @@ public class MyTunesController {
     @FXML
     void playPause(ActionEvent event) {
         //playPause ligger i initialize
+    }
+
+    private void loadSong(Song song) {
+        //"Renser" den gamle mediaplayer
+        if (mp != null) {
+            mp.stop();
+            mp.dispose();
+        }
+
+        File file = new File(song.getMusik());
+        if (!file.exists()) {
+            visFejl("The sound file could not be found.");
+            return;
+        }
+
+        mp = new MediaPlayer(new Media(file.toURI().toString()));
+        mp.setVolume(volumeSlider.getValue() / 100.0);
+
+        mp.setOnPlaying(() -> playPauseButten.setText("⏸"));
+        mp.setOnPaused(() -> playPauseButten.setText("▶"));
+        mp.setOnStopped(() -> playPauseButten.setText("▶"));
+        mp.setOnEndOfMedia(() -> mp.stop());
+
+        currentlyPlayingName.setText(song.getTitle());
+        playPauseButten.setText("▶");
     }
 
     @FXML
@@ -407,7 +448,7 @@ public class MyTunesController {
 
             //Filnavnet skal kun opdateres hvis en NY fil blev valgt
             if (this.valgt != null) {
-                s1.setMusik(this.valgt.getName());
+                s1.setMusik(this.valgt.getAbsolutePath());
                 s1.setDuration(valgtTid);
             }
 
@@ -434,7 +475,7 @@ public class MyTunesController {
         TextField artistfelt = new TextField();
         CategoryComboBox.getItems().addAll("Blues", "Classical", "Country", "Electronic", "Hip Hop", "Jazz", "Pop", "Rap", "Reggae", "Rock");
         TextField timefelt = new TextField();
-        titelfelt.setPromptText("Titel");
+        titelfelt.setPromptText("Title");
         artistfelt.setPromptText("Artist");
         CategoryComboBox.setPromptText("Category");
         timefelt.setPromptText("Time");
@@ -465,7 +506,7 @@ public class MyTunesController {
                     timefelt.setText(formatTime(valgtTid));
                     //Skal bruge alle 5 catch (Krav fra Jaudiotagger)
                 } catch (CannotReadException | IOException | TagException | ReadOnlyFileException | InvalidAudioFrameException e) {
-                    visFejl("File could not be read");
+                    visFejl("File could not be read.");
                     this.valgt = null;
                     valgtTid = 0;
                     timefelt.clear();
@@ -479,7 +520,7 @@ public class MyTunesController {
         if (knap.isPresent() && knap.get() == ButtonType.OK) {
 
             if (CategoryComboBox.getValue() == null) {
-                System.out.println("Choose a category");
+                System.out.println("Choose a category.");
                 return;
             }
             //Tjekker at der er valgt en fil og det er en mp3 eller wav.
@@ -487,17 +528,17 @@ public class MyTunesController {
             try {
                 //gør obs på at man skal vælge en fil for at oprette en ny sang.
                 if (this.valgt == null) {
-                    throw new UgyldigFilException("Choose a sound fil");
+                    throw new UgyldigFilException("Choose a Sound File.");
                 }
                 //sørger for at man bliver gjort obs på at man skal vælge mp3 eller wav.
                 String navn = this.valgt.getName().toLowerCase();
                 if (!navn.endsWith(".mp3")&& !navn.endsWith(".wav")) {
-                    throw new UgyldigFilException("File must be mp3 or wav.");
+                    throw new UgyldigFilException("File must be .mp3 or .wav.");
                 }
 
                 //Laver det som står i timefelt om til en int. (Her få vi filens længde i sekunder)
                 int time = valgtTid;
-                String musik = this.valgt.getName();
+                String musik = this.valgt.getAbsolutePath();
                 Song ny = new Song(titelfelt.getText(), artistfelt.getText(), CategoryComboBox.getValue(), time, musik);
                 songs.add(0, ny);
             } catch (UgyldigFilException e) {
@@ -508,12 +549,12 @@ public class MyTunesController {
 
     @FXML
     void songsOnPlayListAdd(ActionEvent event) {
-
-        Playlist valgtPlayliste = playlistsTable.getSelectionModel().getSelectedItem();
-        Song valgtSong = songsTable.getSelectionModel().getSelectedItem();
-        if (valgtPlayliste != null && valgtSong != null) {
-            valgtPlayliste.addSong(valgtSong);
-            playlistSongView.setAll(valgtPlayliste.getSongs());
+        Playlist p = playlistsTable.getSelectionModel().getSelectedItem();
+        Song s = songsTable.getSelectionModel().getSelectedItem();
+        if (p != null && s != null) {
+            p.addSong(s);
+            songsOnPlaylistTable.getItems().add(s);
+            playlistsTable.refresh();
         }
 
     }
@@ -529,7 +570,7 @@ public class MyTunesController {
     */
     public void visFejl(String besked) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle("Fejl");
+        alert.setTitle("ERROR");
         alert.setHeaderText(null);
         alert.setContentText(besked);
         alert.showAndWait();
