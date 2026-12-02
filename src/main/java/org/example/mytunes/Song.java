@@ -7,6 +7,7 @@ public class Song {
     private String category;
     private int duration;
     private String musik;
+    private int number;
 
 
     public Song(String title, String artist, String category, int duration, String musik) {
@@ -55,5 +56,13 @@ public class Song {
 
     public String getMusik() {
         return musik;
+    }
+
+    public void setNumber(int number) {
+        this.number = number;
+    }
+
+    public int getNumber() {
+        return number;
     }
 }
