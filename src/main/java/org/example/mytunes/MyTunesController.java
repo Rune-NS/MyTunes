@@ -141,11 +141,14 @@ public class MyTunesController {
 
         //Binder songs der er på en playliste til songsOnPlaylistTable
         nameSongsOnPlaylists.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getTitle()));
-        numberSongsOnPlaylists.setCellValueFactory(data -> new SimpleStringProperty(String.valueOf(songsOnPlaylistTable.getItems().indexOf(data.getValue()) + 1)));
-        numberSongsOnPlaylists.setSortable(false);
+        //numberSongsOnPlaylists.setCellValueFactory(data -> new SimpleStringProperty(String.valueOf(songsOnPlaylistTable.getItems().indexOf(data.getValue()) + 1)));
+        numberSongsOnPlaylists.setCellValueFactory(data -> new SimpleStringProperty(String.valueOf(data.getValue().getNumber())));
 
-        //Sørger for at den playliste man har highlighted viser sine sange i det tabel i midten
+        //Sørger for at den playliste man har highlighted viser sine sange i tabellen i midten
         playlistsTable.getSelectionModel().selectedItemProperty().addListener((obs, old, p) -> {
+            if (p != null) {
+                updateNumbers(p);
+            }
             songsOnPlaylistTable.setItems(p == null ? FXCollections.observableArrayList() : FXCollections.observableArrayList(p.getSongs()));
         });
 
@@ -336,7 +339,6 @@ public class MyTunesController {
 
     @FXML
     void songUp(ActionEvent event) {
-
     }
 
     @FXML
@@ -593,5 +595,11 @@ public class MyTunesController {
         alert.setHeaderText(null);
         alert.setContentText(besked);
         alert.showAndWait();
+    }
+
+    public void updateNumbers(Playlist p) {
+        for (int i = 0; i < p.getSongs().size(); i++) {
+            p.getSongs().get(i).setNumber(i + 1);
+        }
     }
 }
