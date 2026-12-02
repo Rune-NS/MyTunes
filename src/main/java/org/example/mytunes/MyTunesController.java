@@ -146,8 +146,10 @@ public class MyTunesController {
 
         //Sørger for at den playliste man har highlighted viser sine sange i tabellen i midten
         playlistsTable.getSelectionModel().selectedItemProperty().addListener((obs, old, p) -> {
+            //For lykken i bunden kører her, så de rigtige numre bliver vist når man skifter playliste
             if (p != null) {
                 updateNumbers(p);
+                songsOnPlaylistTable.refresh(); //???
             }
             songsOnPlaylistTable.setItems(p == null ? FXCollections.observableArrayList() : FXCollections.observableArrayList(p.getSongs()));
         });
@@ -597,6 +599,9 @@ public class MyTunesController {
         alert.showAndWait();
     }
 
+    //Lykken starter fra den første position i listen
+    //Den gennemgår listen indtil den har været igennem alle sangene
+    //Den bevæger sig til den næste position efter hver runde i lykken
     public void updateNumbers(Playlist p) {
         for (int i = 0; i < p.getSongs().size(); i++) {
             p.getSongs().get(i).setNumber(i + 1);
