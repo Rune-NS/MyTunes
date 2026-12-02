@@ -47,7 +47,7 @@ public class Playlist {
         return playlistSongs;
     }
 
-    public void fjernSong(Song s) {
+    public void removeSong(Song s) {
         playlistSongs.remove(s);
     }
 }

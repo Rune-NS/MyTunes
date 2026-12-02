@@ -563,7 +563,13 @@ public class MyTunesController {
 
     @FXML
     void songsOnPlaylistDelete(ActionEvent event) {
-
+        Playlist p = playlistsTable.getSelectionModel().getSelectedItem();
+        Song s = songsOnPlaylistTable.getSelectionModel().getSelectedItem();
+        if (p != null && s != null) {
+            p.removeSong(s);
+            songsOnPlaylistTable.getItems().remove(s);
+            playlistsTable.refresh();
+        }
     }
 
     /*
