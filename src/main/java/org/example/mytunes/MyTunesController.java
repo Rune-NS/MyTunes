@@ -159,8 +159,8 @@ public class MyTunesController {
             }
         });
 
-        //Listener på "Songs on Playlist" table, altså de sangene i en valgt playlist
-        //Virker på samme måde som de listeners ovenover, men med tabellernes roller byttet om
+        //Listener på "Songs on Playlist" table, altså de sange i en valgt playlist
+        //Virker på samme måde som de listeners ovenover
         songsOnPlaylistTable.getSelectionModel().selectedItemProperty().addListener((obs, oldSong, newSong) -> {
             if (newSong != null) {
                 songsTable.getSelectionModel().clearSelection();
@@ -565,7 +565,18 @@ public class MyTunesController {
     void songsOnPlaylistDelete(ActionEvent event) {
         Playlist p = playlistsTable.getSelectionModel().getSelectedItem();
         Song s = songsOnPlaylistTable.getSelectionModel().getSelectedItem();
-        if (p != null && s != null) {
+
+        if (p == null || s == null) {
+            new Alert(Alert.AlertType.WARNING, "Select a song to remove from the playlist.").showAndWait();
+            return;
+        }
+
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION, "Are you sure you want to remove this song from the playlist?", ButtonType.YES, ButtonType.NO);
+        confirm.setHeaderText(null);
+
+        Optional<ButtonType> result = confirm.showAndWait();
+
+        if (result.isPresent() && result.get() == ButtonType.YES) {
             p.removeSong(s);
             songsOnPlaylistTable.getItems().remove(s);
             playlistsTable.refresh();
