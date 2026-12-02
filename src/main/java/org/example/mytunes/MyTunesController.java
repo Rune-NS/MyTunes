@@ -557,10 +557,9 @@ public class MyTunesController {
             songsOnPlaylistTable.getItems().add(s);
             playlistsTable.refresh();
         }
-
-
     }
 
+    //Sørger for at man kan slette sange fra en playliste, med alerts som sørger for at brugeren er sikker
     @FXML
     void songsOnPlaylistDelete(ActionEvent event) {
         Playlist p = playlistsTable.getSelectionModel().getSelectedItem();
