@@ -143,6 +143,7 @@ public class MyTunesController {
         nameSongsOnPlaylists.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getTitle()));
         //numberSongsOnPlaylists.setCellValueFactory(data -> new SimpleStringProperty(String.valueOf(songsOnPlaylistTable.getItems().indexOf(data.getValue()) + 1)));
         numberSongsOnPlaylists.setCellValueFactory(data -> new SimpleStringProperty(String.valueOf(data.getValue().getNumber())));
+        numberSongsOnPlaylists.setSortable(false);
 
         //Sørger for at den playliste man har highlighted viser sine sange i tabellen i midten
         playlistsTable.getSelectionModel().selectedItemProperty().addListener((obs, old, p) -> {
