@@ -1,7 +1,6 @@
 package org.example.mytunes;
 
 import javafx.application.Platform;
-import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -143,6 +142,7 @@ public class MyTunesController {
         //Binder songs der er på en playliste til songsOnPlaylistTable
         nameSongsOnPlaylists.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getTitle()));
         numberSongsOnPlaylists.setCellValueFactory(data -> new SimpleStringProperty(String.valueOf(songsOnPlaylistTable.getItems().indexOf(data.getValue()) + 1)));
+        numberSongsOnPlaylists.setSortable(false);
 
         //Sørger for at den playliste man har highlighted viser sine sange i det tabel i midten
         playlistsTable.getSelectionModel().selectedItemProperty().addListener((obs, old, p) -> {
@@ -331,6 +331,7 @@ public class MyTunesController {
 
     @FXML
     void songDown(ActionEvent event) {
+
     }
 
     @FXML
