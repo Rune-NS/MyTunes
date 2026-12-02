@@ -1,6 +1,7 @@
 package org.example.mytunes;
 
 import javafx.application.Platform;
+import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -330,7 +331,6 @@ public class MyTunesController {
 
     @FXML
     void songDown(ActionEvent event) {
-
     }
 
     @FXML
