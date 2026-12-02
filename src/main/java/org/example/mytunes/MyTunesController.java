@@ -567,8 +567,8 @@ public class MyTunesController {
     }
 
     /*
-    Den her metode bruges til at når brugeren vælger en fil som er ugyldig
-    fanges den og viser brugeren en besked som man skriver i parrameterne
+    Den her metode bruges når brugeren vælger en fil som er ugyldig.
+    Så fanges den og brugeren får vist en besked som man skriver i parametrene.
     */
     public void visFejl(String besked) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
