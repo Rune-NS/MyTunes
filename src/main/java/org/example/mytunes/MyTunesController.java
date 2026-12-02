@@ -560,6 +560,7 @@ public class MyTunesController {
         Song s = songsTable.getSelectionModel().getSelectedItem();
         if (p != null && s != null) {
             p.addSong(s);
+            updateNumbers(p);
             songsOnPlaylistTable.getItems().add(s);
             playlistsTable.refresh();
         }
@@ -583,6 +584,7 @@ public class MyTunesController {
 
         if (result.isPresent() && result.get() == ButtonType.YES) {
             p.removeSong(s);
+            updateNumbers(p);
             songsOnPlaylistTable.getItems().remove(s);
             playlistsTable.refresh();
         }
