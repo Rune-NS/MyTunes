@@ -4,6 +4,8 @@ import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -40,6 +42,14 @@ public class MyTunesController {
     private final ObservableList<Playlist> playlists = FXCollections.observableArrayList();
     // den tid som Jaudiotagger trækker ud af den valgt fil
     private int valgtTid;
+    //Teksten som skrives i søgefeltet
+    private String søgtekst;
+    private FilteredList<Song> filtreredeSong;
+    private SortedList<Song> sorteredeSong;
+    private FilteredList<Playlist> filtreredePlaylister;
+    private SortedList<Playlist> sorteredePlaylister;
+    //den valgte playliste
+    private Playlist valgtPlayliste = null;
 
     @FXML
     private TableColumn<Song, String> artistSongs;
@@ -174,6 +184,26 @@ public class MyTunesController {
                 loadSong(newSong);
             }
         });
+
+        //filtrere og sortere sangende efter hvad der er skrvet i søge feltet
+        filtreredeSong = new FilteredList<>(songs, s -> true);
+        playlistsTable.getSelectionModel().selectedItemProperty().addListener(
+                (observable, gammelValgt, nyValgt) -> {
+                    valgtPlayliste = nyValgt;
+                    opdaterSongFilter();
+                }
+        );
+
+        sorteredeSong = new SortedList<>(filtreredeSong);
+        sorteredeSong.comparatorProperty().bind(songsTable.comparatorProperty());
+        songsTable.setItems(sorteredeSong);
+
+        //filtrere og sortere playlister efter hvad der er skrvet i søge feltet
+        filtreredePlaylister = new FilteredList<>(playlists, k -> true);
+        sorteredePlaylister = new SortedList<>(filtreredePlaylister);
+        sorteredePlaylister.comparatorProperty().bind(playlistsTable.comparatorProperty());
+        playlistsTable.setItems(sorteredePlaylister);
+
     }
 
     //Ændrer sekunder til minutter og sekunder (m:ss)
@@ -327,12 +357,44 @@ public class MyTunesController {
 
     @FXML
     void search(ActionEvent event) {
-        //elevliste opgave
+        søgtekst = søgTextField.getText().toLowerCase().trim();
+        opdaterSongFilter();
+        opdaterPlaylistFilter();
     }
 
+    //Når man trykker på "hus" knappen så nulstilles søgningen
     @FXML
     void resetFilters(ActionEvent event) {
+        søgtekst = "";
+        søgTextField.clear();
+        songsTable.getSelectionModel().clearSelection();
+        playlistsTable.getSelectionModel().clearSelection();
+        opdaterSongFilter();
+        opdaterPlaylistFilter();
+    }
 
+    private void opdaterSongFilter() {
+        filtreredeSong.setPredicate(s -> {
+            boolean playlistOk = (valgtPlayliste == null) || s.getPlaylistObjekt() == valgtPlayliste;
+            boolean søgningOk  = s.getTitle().toLowerCase().contains(søgtekst);
+            return playlistOk && søgningOk;
+        });
+    }
+
+    private boolean søgIPlaylister(Playlist pl) {
+        for (Song s : pl.getSongs()) {
+            if (s.getTitle().toLowerCase().contains(søgtekst)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void opdaterPlaylistFilter() {
+        filtreredePlaylister.setPredicate(pl -> {
+            boolean søgningOk = søgtekst.isEmpty() || søgIPlaylister(pl);
+            return søgningOk;
+        });
     }
 
     @FXML
@@ -365,7 +427,7 @@ public class MyTunesController {
 
     //Gør at man kan ændre en sangs navn, kategori, og hvilken lydfil den bruger
     @FXML
-    void songsEdit(ActionEvent event) {
+    void songsEdit(ActionEvent event)  {
         //Finder ud af hvilken sang man skal ændre i
         Song s1 = songsTable.getSelectionModel().getSelectedItem();
 
