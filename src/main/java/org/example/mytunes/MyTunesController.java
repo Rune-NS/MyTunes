@@ -17,6 +17,7 @@ import javafx.stage.FileChooser;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Optional;
 import org.jaudiotagger.audio.AudioFile;
 import org.jaudiotagger.audio.AudioFileIO;
@@ -85,7 +86,7 @@ public class MyTunesController {
     private TableView<Song> songsTable;
 
     @FXML
-    private TextField søgTextField;
+    private TextField searchTextField;
 
     @FXML
     private TableColumn<Playlist, String> timePlaylists;
@@ -398,12 +399,41 @@ public class MyTunesController {
     }
 
     @FXML
-    void songDown(ActionEvent event) {
+    void songUp(ActionEvent event) {
+        Playlist p = playlistsTable.getSelectionModel().getSelectedItem();
+        int index = songsOnPlaylistTable.getSelectionModel().getSelectedIndex();
 
+        //Intet er valgt, eller sangen er allerede øverst i listen = intet sker
+        if (p == null || index <= 0) {
+            return;
+        }
+
+        //Den valgte sang bytter plads med sangen over den
+        Collections.swap(p.getSongs(), index, index - 1);
+
+        updateNumbers(p);
+
+        //Ombygger playlist tabellen så den nye ordre er aktuel
+        songsOnPlaylistTable.setItems(FXCollections.observableArrayList(p.getSongs()));
     }
 
     @FXML
-    void songUp(ActionEvent event) {
+    void songDown(ActionEvent event) {
+        Playlist p = playlistsTable.getSelectionModel().getSelectedItem();
+        int index = songsOnPlaylistTable.getSelectionModel().getSelectedIndex();
+
+        //Intet er valgt, eller sangen er allerede nederst i listen = intet sker
+        if (p == null || index < 0 || index >= p.getSongs().size() - 1) {
+            return;
+        }
+
+        //Den valgte sang bytter plads med sangen under den
+        Collections.swap(p.getSongs(), index, index + 1);
+
+        updateNumbers(p);
+
+        //Ombygger playlist tabellen så den nye ordre er aktuel
+        songsOnPlaylistTable.setItems(FXCollections.observableArrayList(p.getSongs()));
     }
 
     @FXML
@@ -584,6 +614,7 @@ public class MyTunesController {
         });
 
         dialogvindue.getDialogPane().setContent(new VBox(10.0, titelfelt, artistfelt, CategoryComboBox, b, timefelt));
+        Platform.runLater(titelfelt::requestFocus);
         Optional<ButtonType> knap = dialogvindue.showAndWait();
 
         if (knap.isPresent() && knap.get() == ButtonType.OK) {
@@ -620,6 +651,7 @@ public class MyTunesController {
     void songsOnPlayListAdd(ActionEvent event) {
         Playlist p = playlistsTable.getSelectionModel().getSelectedItem();
         Song s = songsTable.getSelectionModel().getSelectedItem();
+
         if (p != null && s != null) {
             p.addSong(s);
             updateNumbers(p);
