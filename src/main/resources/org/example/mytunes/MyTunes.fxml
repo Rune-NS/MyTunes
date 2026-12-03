@@ -26,7 +26,7 @@
             <RowConstraints minHeight="10.0" vgrow="SOMETIMES" />
          </rowConstraints>
          <children>
-            <TextField fx:id="søgTextField" prefHeight="26.0" prefWidth="467.0" GridPane.columnIndex="1">
+            <TextField fx:id="searchTextField" prefHeight="26.0" prefWidth="467.0" GridPane.columnIndex="1">
                <GridPane.margin>
                   <Insets top="20.0" />
                </GridPane.margin>
