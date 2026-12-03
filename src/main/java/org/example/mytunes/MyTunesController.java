@@ -358,7 +358,7 @@ public class MyTunesController {
 
     @FXML
     void search(ActionEvent event) {
-        søgtekst = søgTextField.getText().toLowerCase().trim();
+        søgtekst = searchTextField.getText().toLowerCase().trim();
         opdaterSongFilter();
         opdaterPlaylistFilter();
     }
@@ -367,7 +367,7 @@ public class MyTunesController {
     @FXML
     void resetFilters(ActionEvent event) {
         søgtekst = "";
-        søgTextField.clear();
+        searchTextField.clear();
         songsTable.getSelectionModel().clearSelection();
         playlistsTable.getSelectionModel().clearSelection();
         opdaterSongFilter();
