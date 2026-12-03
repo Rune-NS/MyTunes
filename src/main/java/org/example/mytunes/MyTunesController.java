@@ -51,6 +51,7 @@ public class MyTunesController {
     private SortedList<Playlist> sorteredePlaylister;
     //den valgte playliste
     private Playlist valgtPlayliste = null;
+    private Song valgtSong = null;
 
     @FXML
     private TableColumn<Song, String> artistSongs;
@@ -191,7 +192,7 @@ public class MyTunesController {
         playlistsTable.getSelectionModel().selectedItemProperty().addListener(
                 (observable, gammelValgt, nyValgt) -> {
                     valgtPlayliste = nyValgt;
-                    opdaterSongFilter();
+                    opdaterFilter();
                 }
         );
 
@@ -359,7 +360,7 @@ public class MyTunesController {
     @FXML
     void search(ActionEvent event) {
         søgtekst = searchTextField.getText().toLowerCase().trim();
-        opdaterSongFilter();
+        opdaterFilter();
         opdaterPlaylistFilter();
     }
 
@@ -370,11 +371,11 @@ public class MyTunesController {
         searchTextField.clear();
         songsTable.getSelectionModel().clearSelection();
         playlistsTable.getSelectionModel().clearSelection();
-        opdaterSongFilter();
+        opdaterFilter();
         opdaterPlaylistFilter();
     }
 
-    private void opdaterSongFilter() {
+    private void opdaterFilter() {
         filtreredeSong.setPredicate(s -> {
             boolean playlistOk = (valgtPlayliste == null) || s.getPlaylistObjekt() == valgtPlayliste;
             boolean søgningOk  = s.getTitle().toLowerCase().contains(søgtekst);
