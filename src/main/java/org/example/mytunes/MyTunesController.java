@@ -322,6 +322,7 @@ public class MyTunesController {
         if (mp != null) {
             mp.stop();
             mp.dispose();
+            mp = null;
         }
 
         //Viser en fejl hvis den fil du prøver at spille ikke længere eksisterer
@@ -339,7 +340,7 @@ public class MyTunesController {
         mp.setOnPlaying(() -> playPauseButten.setText("⏸"));
         mp.setOnPaused(() -> playPauseButten.setText("▶"));
         mp.setOnStopped(() -> playPauseButten.setText("▶"));
-        mp.setOnEndOfMedia(() -> mp.stop());
+        mp.setOnEndOfMedia(() -> nextSong(null));
 
         //Opdaterer navnet på teksten alt efter hvad titlen på den sang du har highlighted er
         currentlyPlayingName.setText(song.getTitle());
@@ -348,12 +349,28 @@ public class MyTunesController {
 
     @FXML
     void nextSong(ActionEvent event) {
+        int index = songsOnPlaylistTable.getSelectionModel().getSelectedIndex();
 
+        //Intet ar valgt, eller vi er ved sidste sang = intet sker
+        if (index < 0 || index >= songsOnPlaylistTable.getItems().size() - 1) {
+            return;
+        }
+
+        songsOnPlaylistTable.getSelectionModel().select(index + 1);
+        mp.play();
     }
 
     @FXML
     void previousSong(ActionEvent event) {
+        int index = songsOnPlaylistTable.getSelectionModel().getSelectedIndex();
 
+        //Intet er valgt, eller vi er ved første sang = intet sker
+        if (index <= 0) {
+            return;
+        }
+
+        songsOnPlaylistTable.getSelectionModel().select(index - 1);
+        mp.play();
     }
 
     @FXML
