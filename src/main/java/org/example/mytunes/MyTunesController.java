@@ -348,28 +348,56 @@ public class MyTunesController {
 
     @FXML
     void nextSong(ActionEvent event) {
-        int index = songsOnPlaylistTable.getSelectionModel().getSelectedIndex();
-
-        //Intet ar valgt, eller vi er ved sidste sang = intet sker
-        if (index < 0 || index >= songsOnPlaylistTable.getItems().size() - 1) {
+        //Finder ud af hvilken tabel den nuværende sang kommer fra
+        TableView<Song> table;
+        if (songsOnPlaylistTable.getSelectionModel().getSelectedIndex() >= 0) {
+            table = songsOnPlaylistTable;
+        } else if (songsTable.getSelectionModel().getSelectedIndex() >= 0) {
+            table = songsTable;
+        } else {
             return;
         }
 
-        songsOnPlaylistTable.getSelectionModel().select(index + 1);
-        mp.play();
+        int index = table.getSelectionModel().getSelectedIndex();
+
+        //Sidste sang i listen = intet sker
+        if (index >= table.getItems().size() - 1) {
+            return;
+        }
+
+        //Flytter markeringen til den næste eller forrige sang som man skipper til
+        table.getSelectionModel().select(index + 1);
+
+        if (mp != null && mp.getStatus() != Status.DISPOSED) {
+            mp.play();
+        }
     }
 
     @FXML
     void previousSong(ActionEvent event) {
-        int index = songsOnPlaylistTable.getSelectionModel().getSelectedIndex();
+        //Finder ud af hvilken tabel den nuværende sang kommer fra
+        TableView<Song> table;
+        if (songsOnPlaylistTable.getSelectionModel().getSelectedIndex() >= 0) {
+            table = songsOnPlaylistTable;
+        } else if (songsTable.getSelectionModel().getSelectedIndex() >= 0) {
+            table = songsTable;
+        } else {
+            return;
+        }
 
-        //Intet er valgt, eller vi er ved første sang = intet sker
+        int index = table.getSelectionModel().getSelectedIndex();
+
+        //Første sang i listen = intet sker
         if (index <= 0) {
             return;
         }
 
-        songsOnPlaylistTable.getSelectionModel().select(index - 1);
-        mp.play();
+        //Flytter markeringen til den næste eller forrige sang som man skipper til
+        table.getSelectionModel().select(index - 1);
+
+        if (mp != null && mp.getStatus() != Status.DISPOSED) {
+            mp.play();
+        }
     }
 
     //Søgefuntion del 2
