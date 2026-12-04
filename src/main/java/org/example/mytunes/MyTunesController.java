@@ -187,25 +187,23 @@ public class MyTunesController {
             }
         });
 
-        //filtrere og sortere sangende efter hvad der er skrvet i søge feltet
+        //Søgefuntion del 1
+        //Filtrere og sortere sangende efter hvad der er skrvet i søge feltet
         filtreredeSong = new FilteredList<>(songs, s -> true);
-        playlistsTable.getSelectionModel().selectedItemProperty().addListener(
+        songsTable.getSelectionModel().selectedItemProperty().addListener(
                 (observable, gammelValgt, nyValgt) -> {
-                    valgtPlayliste = nyValgt;
-                    opdaterFilter();
+                    valgtSong = nyValgt;
+                    opdaterSongFilterTitel();
+                    opdaterSongFilterArtist();
+                    opdaterSongFilterCategory();
                 }
         );
 
+        //filtrere og sortere Songs efter hvad der er skrvet i søge feltet
+        filtreredeSong = new FilteredList<>(songs, s -> true);
         sorteredeSong = new SortedList<>(filtreredeSong);
         sorteredeSong.comparatorProperty().bind(songsTable.comparatorProperty());
         songsTable.setItems(sorteredeSong);
-
-        //filtrere og sortere playlister efter hvad der er skrvet i søge feltet
-        filtreredePlaylister = new FilteredList<>(playlists, k -> true);
-        sorteredePlaylister = new SortedList<>(filtreredePlaylister);
-        sorteredePlaylister.comparatorProperty().bind(playlistsTable.comparatorProperty());
-        playlistsTable.setItems(sorteredePlaylister);
-
     }
 
     //Ændrer sekunder til minutter og sekunder (m:ss)
@@ -374,11 +372,14 @@ public class MyTunesController {
         mp.play();
     }
 
+    //Søgefuntion del 2
     @FXML
     void search(ActionEvent event) {
         søgtekst = searchTextField.getText().toLowerCase().trim();
-        opdaterFilter();
-        opdaterPlaylistFilter();
+        opdaterSongFilterTitel();
+        opdaterSongFilterArtist();
+        opdaterSongFilterCategory();
+        søg(søgtekst);
     }
 
     //Når man trykker på "hus" knappen så nulstilles søgningen
@@ -388,34 +389,49 @@ public class MyTunesController {
         searchTextField.clear();
         songsTable.getSelectionModel().clearSelection();
         playlistsTable.getSelectionModel().clearSelection();
-        opdaterFilter();
-        opdaterPlaylistFilter();
+        opdaterSongFilterTitel();
+        opdaterSongFilterArtist();
+        opdaterSongFilterCategory();
     }
 
-    private void opdaterFilter() {
+    private void opdaterSongFilterTitel() {
         filtreredeSong.setPredicate(s -> {
-            boolean playlistOk = (valgtPlayliste == null) || s.getPlaylistObjekt() == valgtPlayliste;
-            boolean søgningOk  = s.getTitle().toLowerCase().contains(søgtekst);
-            return playlistOk && søgningOk;
+            boolean songOk = (valgtSong == null) || s.getSongObjekt() == valgtSong;
+            boolean titelOk = s.getTitle().toLowerCase().contains(søgtekst);
+            return songOk && titelOk;
         });
     }
 
-    private boolean søgIPlaylister(Playlist pl) {
-        for (Song s : pl.getSongs()) {
+    private void opdaterSongFilterArtist() {
+        filtreredeSong.setPredicate(s -> {
+            boolean songOk = (valgtSong == null) || s.getSongObjekt() == valgtSong;
+            boolean artistOk = s.getArtist().toLowerCase().contains(søgtekst);
+            return songOk && artistOk;
+        });
+    }
+
+    private void opdaterSongFilterCategory() {
+        filtreredeSong.setPredicate(s -> {
+            boolean songOk = (valgtSong == null) || s.getSongObjekt() == valgtSong;
+            boolean categoryOk = s.getCategory().toLowerCase().contains(søgtekst);
+            return songOk && categoryOk;
+        });
+    }
+
+    private boolean søg(String søgtekst) {
+        for (Song s : songs) {
             if (s.getTitle().toLowerCase().contains(søgtekst)) {
+                return true;
+            } else if (s.getArtist().toLowerCase().contains(søgtekst)) {
+                return  true;
+            } else if (s.getCategory().toLowerCase().contains(søgtekst)) {
                 return true;
             }
         }
         return false;
     }
 
-    private void opdaterPlaylistFilter() {
-        filtreredePlaylister.setPredicate(pl -> {
-            boolean søgningOk = søgtekst.isEmpty() || søgIPlaylister(pl);
-            return søgningOk;
-        });
-    }
-
+    //Røkke funktion
     @FXML
     void songUp(ActionEvent event) {
         Playlist p = playlistsTable.getSelectionModel().getSelectedItem();
@@ -454,6 +470,7 @@ public class MyTunesController {
         songsOnPlaylistTable.setItems(FXCollections.observableArrayList(p.getSongs()));
     }
 
+    //Slette, Redigere og opratte song funktioner
     @FXML
     void songsDelete(ActionEvent event) {
         int selectedIndex = songsTable.getSelectionModel().getSelectedIndex();
@@ -665,6 +682,7 @@ public class MyTunesController {
         }
     }
 
+    //Slette, Redigere og opratte song funktioner
     @FXML
     void songsOnPlayListAdd(ActionEvent event) {
         Playlist p = playlistsTable.getSelectionModel().getSelectedItem();

@@ -9,6 +9,7 @@ public class Song {
     private String musik;
     private int number;
     private Playlist playlist;
+    private Song song;
 
 
     public Song(String title, String artist, String category, int duration, String musik) {
@@ -69,5 +70,9 @@ public class Song {
 
     public Playlist getPlaylistObjekt() {
         return playlist;
+    }
+
+    public Song getSongObjekt() {
+        return song;
     }
 }

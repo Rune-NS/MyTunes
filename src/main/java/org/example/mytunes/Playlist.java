@@ -7,6 +7,7 @@ public class Playlist {
     private String name;
     private int totalDuration;
     private ArrayList<Song> playlistSongs = new ArrayList<>();
+    private Playlist playlist;
 
     public Playlist(String name, int totalduration, ArrayList<Song> songs) {
         this.name = name;
@@ -49,5 +50,9 @@ public class Playlist {
 
     public void removeSong(Song s) {
         playlistSongs.remove(s);
+    }
+
+    public Playlist getPlaylistObjekt() {
+        return playlist;
     }
 }
