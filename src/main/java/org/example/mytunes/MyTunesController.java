@@ -41,7 +41,8 @@ public class MyTunesController {
     //listerne som holder henholdsvis alle sange og playlister
     protected final ObservableList<Song> songs = FXCollections.observableArrayList();
     private final SongMetoder sm = new SongMetoder();
-    private final ObservableList<Playlist> playlists = FXCollections.observableArrayList();
+    protected final ObservableList<Playlist> playlists = FXCollections.observableArrayList();
+    private final PlaylistMetoder pm = new PlaylistMetoder();
     // den tid som Jaudiotagger trækker ud af den valgt fil
     private int valgtTid;
     //Teksten som skrives i søgefeltet
@@ -49,34 +50,34 @@ public class MyTunesController {
 
 
     @FXML
-    private TableColumn<Song, String> artistSongs;
+    protected TableColumn<Song, String> artistSongs;
 
     @FXML
-    private TableColumn<Song, String> categorySongs;
+    protected TableColumn<Song, String> categorySongs;
 
     @FXML
-    private TableColumn<Playlist, String> namePlaylists;
+    protected TableColumn<Playlist, String> namePlaylists;
 
     @FXML
-    private TableColumn<Song, String> nameSongsOnPlaylists;
+    protected TableColumn<Song, String> nameSongsOnPlaylists;
 
     @FXML
-    private TableColumn<Song, String> numberSongsOnPlaylists;
+    protected TableColumn<Song, String> numberSongsOnPlaylists;
 
     @FXML
-    private Button playPauseButten;
+    protected Button playPauseButten;
 
     @FXML
-    private TableView<Playlist> playlistsTable;
+    protected TableView<Playlist> playlistsTable;
 
     @FXML
-    private TableView<Song> songsOnPlaylistTable;
+    protected TableView<Song> songsOnPlaylistTable;
 
     @FXML
-    private TableColumn<Playlist, String> songsPlaylists;
+    protected TableColumn<Playlist, String> songsPlaylists;
 
     @FXML
-    private Label currentlyPlayingName;
+    protected Label currentlyPlayingName;
 
     @FXML
     protected TableView<Song> songsTable;
@@ -85,16 +86,16 @@ public class MyTunesController {
     protected TextField searchTextField;
 
     @FXML
-    private TableColumn<Playlist, String> timePlaylists;
+    protected TableColumn<Playlist, String> timePlaylists;
 
     @FXML
-    private TableColumn<Song, String> timeSongs;
+    protected TableColumn<Song, String> timeSongs;
 
     @FXML
-    private TableColumn<Song, String> titleSongs;
+    protected TableColumn<Song, String> titleSongs;
 
     @FXML
-    private Slider volumeSlider;
+    protected Slider volumeSlider;
 
     //Tom constructor skal være der!
     public MyTunesController() {
@@ -156,8 +157,8 @@ public class MyTunesController {
         playlistsTable.getSelectionModel().selectedItemProperty().addListener((obs, old, p) -> {
             //For lykken i bunden kører her, så de rigtige numre bliver vist når man skifter playliste
             if (p != null) {
-                updateNumbers(p);
-                songsOnPlaylistTable.refresh(); //???
+                pm.updateNumbers(p);
+                songsOnPlaylistTable.refresh();
             }
             songsOnPlaylistTable.setItems(p == null ? FXCollections.observableArrayList() : FXCollections.observableArrayList(p.getSongs()));
         });
@@ -191,109 +192,50 @@ public class MyTunesController {
         return String.format("%d:%02d", seconds / 60, seconds % 60);
     }
 
+    @FXML
+    void playPause(ActionEvent event) {
+        //playPause ligger i initialize
+    }
+
     //Lukker programmet
     @FXML
     void closeMyTunes(ActionEvent event) {
         Platform.exit();
     }
 
-    //Gør at man kan slette en playliste
     @FXML
     void deletePlaylist(ActionEvent event) {
-        int selectedIndex = playlistsTable.getSelectionModel().getSelectedIndex();
-
-        if (selectedIndex < 0) {
-            new Alert(Alert.AlertType.WARNING, "Select a playlist to delete.").showAndWait();
-            return;
-        }
-
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION, "Are you sure you want to delete this playlist?", ButtonType.YES, ButtonType.NO);
-        confirm.setHeaderText(null);
-
-        Optional<ButtonType> result = confirm.showAndWait();
-
-        if (result.isPresent() && result.get() == ButtonType.YES) {
-            playlists.remove(selectedIndex);
-        }
+        pm.deletePlaylist(this);
     }
 
-    //Gør at man kan ændre på en playlistes navn
     @FXML
     void editPlaylist(ActionEvent event) {
-        Playlist selected = playlistsTable.getSelectionModel().getSelectedItem();
-
-        if (selected == null) {
-            new Alert(Alert.AlertType.WARNING, "Please select a playlist to edit.").showAndWait();
-            return;
-        }
-
-        Dialog<ButtonType> dialogvindue = new Dialog<>();
-        dialogvindue.setTitle("Edit Playlist");
-        dialogvindue.setHeaderText("Edit Playlist Name");
-        dialogvindue.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
-
-        TextField navnefelt = new TextField(selected.getName());
-        navnefelt.setPromptText("Name");
-
-        dialogvindue.getDialogPane().setContent(new VBox(10.0, navnefelt));
-
-        boolean done = false;
-
-        while (!done) {
-            Platform.runLater(() -> {
-                navnefelt.requestFocus();
-                navnefelt.selectAll();
-            });
-
-            Optional<ButtonType> knap = dialogvindue.showAndWait();
-
-            if (knap.isPresent() && knap.get() == ButtonType.OK) {
-                String name = navnefelt.getText().trim();
-
-                if (name.isEmpty()) {
-                    new Alert(Alert.AlertType.WARNING, "The playlist must have a name.").showAndWait();
-                } else {
-                    selected.setName(name);
-                    playlistsTable.refresh();
-                    done = true;
-                }
-            } else {
-                done = true;
-            }
-        }
+        pm.editPlaylist(this);
     }
 
     @FXML
     void newPlaylist(ActionEvent event) {
-        this.valgt = null;
-        Dialog<ButtonType> dialogvindue = new Dialog<>();
-        dialogvindue.setTitle("Add Playlist");
-        dialogvindue.setHeaderText("New Playlist");
-        dialogvindue.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
-        TextField navnefelt = new TextField();
-        navnefelt.setPromptText("Name");
-
-        dialogvindue.getDialogPane().setContent(new VBox(10.0, navnefelt));
-        Platform.runLater(navnefelt::requestFocus);
-        Optional<ButtonType> knap = dialogvindue.showAndWait();
-
-        if (knap.isPresent() && knap.get() == ButtonType.OK) {
-            String name = navnefelt.getText().trim();
-
-            if (name.isEmpty()) {
-                new Alert(Alert.AlertType.WARNING, "The playlist must have a name.").showAndWait();
-                return;
-            }
-
-            Playlist p = new Playlist(name, 0, new ArrayList<>());
-
-            playlists.add(p);
-        }
+        pm.newPlaylist(this);
     }
 
     @FXML
-    void playPause(ActionEvent event) {
-        //playPause ligger i initialize
+    void songsOnPlayListAdd(ActionEvent event) {
+        pm.songsOnPlayListAdd(this);
+    }
+
+    @FXML
+    void songsOnPlaylistDelete(ActionEvent event) {
+        pm.songsOnPlaylistDelete(this);
+    }
+
+    @FXML
+    void songUp(ActionEvent event) {
+        pm.songUp(this);
+    }
+
+    @FXML
+    void songDown(ActionEvent event) {
+        pm.songDown(this);
     }
 
     private void loadSong(Song song) {
@@ -392,45 +334,6 @@ public class MyTunesController {
         shm.resetFilters(this);
     }
 
-    //Røkke funktion
-    @FXML
-    void songUp(ActionEvent event) {
-        Playlist p = playlistsTable.getSelectionModel().getSelectedItem();
-        int index = songsOnPlaylistTable.getSelectionModel().getSelectedIndex();
-
-        //Intet er valgt, eller sangen er allerede øverst i listen = intet sker
-        if (p == null || index <= 0) {
-            return;
-        }
-
-        //Den valgte sang bytter plads med sangen over den
-        Collections.swap(p.getSongs(), index, index - 1);
-
-        updateNumbers(p);
-
-        //Ombygger playlist tabellen så den nye ordre er aktuel
-        songsOnPlaylistTable.setItems(FXCollections.observableArrayList(p.getSongs()));
-    }
-
-    @FXML
-    void songDown(ActionEvent event) {
-        Playlist p = playlistsTable.getSelectionModel().getSelectedItem();
-        int index = songsOnPlaylistTable.getSelectionModel().getSelectedIndex();
-
-        //Intet er valgt, eller sangen er allerede nederst i listen = intet sker
-        if (p == null || index < 0 || index >= p.getSongs().size() - 1) {
-            return;
-        }
-
-        //Den valgte sang bytter plads med sangen under den
-        Collections.swap(p.getSongs(), index, index + 1);
-
-        updateNumbers(p);
-
-        //Ombygger playlist tabellen så den nye ordre er aktuel
-        songsOnPlaylistTable.setItems(FXCollections.observableArrayList(p.getSongs()));
-    }
-
     //Slette, Redigere og opratte song funktioner
     @FXML
     void songsDelete(ActionEvent event) {
@@ -448,44 +351,6 @@ public class MyTunesController {
         sm.songNew(this);
     }
 
-    //Slette, Redigere og opratte song funktioner
-    @FXML
-    void songsOnPlayListAdd(ActionEvent event) {
-        Playlist p = playlistsTable.getSelectionModel().getSelectedItem();
-        Song s = songsTable.getSelectionModel().getSelectedItem();
-
-        if (p != null && s != null) {
-            p.addSong(s);
-            updateNumbers(p);
-            songsOnPlaylistTable.getItems().add(s);
-            playlistsTable.refresh();
-        }
-    }
-
-    //Sørger for at man kan slette sange fra en playliste, med alerts som sørger for at brugeren er sikker
-    @FXML
-    void songsOnPlaylistDelete(ActionEvent event) {
-        Playlist p = playlistsTable.getSelectionModel().getSelectedItem();
-        Song s = songsOnPlaylistTable.getSelectionModel().getSelectedItem();
-
-        if (p == null || s == null) {
-            new Alert(Alert.AlertType.WARNING, "Select a song to remove from the playlist.").showAndWait();
-            return;
-        }
-
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION, "Are you sure you want to remove this song from the playlist?", ButtonType.YES, ButtonType.NO);
-        confirm.setHeaderText(null);
-
-        Optional<ButtonType> result = confirm.showAndWait();
-
-        if (result.isPresent() && result.get() == ButtonType.YES) {
-            p.removeSong(s);
-            updateNumbers(p);
-            songsOnPlaylistTable.getItems().remove(s);
-            playlistsTable.refresh();
-        }
-    }
-
     /*
     Den her metode bruges når brugeren vælger en fil som er ugyldig.
     Så fanges den og brugeren får vist en besked som man skriver i parametrene.
@@ -496,14 +361,5 @@ public class MyTunesController {
         alert.setHeaderText(null);
         alert.setContentText(besked);
         alert.showAndWait();
-    }
-
-    //Lykken starter fra den første position i listen
-    //Den gennemgår listen indtil den har været igennem alle sangene
-    //Den bevæger sig til den næste position efter hver runde i lykken
-    public void updateNumbers(Playlist p) {
-        for (int i = 0; i < p.getSongs().size(); i++) {
-            p.getSongs().get(i).setNumber(i + 1);
-        }
     }
 }
