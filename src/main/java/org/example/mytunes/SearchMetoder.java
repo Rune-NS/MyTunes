@@ -1,5 +1,8 @@
 package org.example.mytunes;
 
+import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
+
 public class SearchMetoder {
 
     private String søgtekst;

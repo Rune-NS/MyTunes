@@ -4,39 +4,21 @@ import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.collections.transformation.FilteredList;
-import javafx.collections.transformation.SortedList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import javafx.scene.layout.VBox;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.MediaPlayer.Status;
-import javafx.stage.FileChooser;
 import java.io.File;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Optional;
-import org.jaudiotagger.audio.AudioFile;
-import org.jaudiotagger.audio.AudioFileIO;
-import org.jaudiotagger.audio.AudioHeader;
-import org.jaudiotagger.audio.exceptions.CannotReadException;
-import org.jaudiotagger.audio.exceptions.InvalidAudioFrameException;
-import org.jaudiotagger.audio.exceptions.ReadOnlyFileException;
-import org.jaudiotagger.tag.TagException;
 
 public class MyTunesController {
 
-    //
     private Label welcomeText;
     //den fil brugeren vælger
     private File valgt;
     private MediaPlayer mp;
-    //
     private boolean stopRequested = false;
-    //
     private boolean atEndOfMedia = false;
     //listerne som holder henholdsvis alle sange og playlister
     protected final ObservableList<Song> songs = FXCollections.observableArrayList();
@@ -47,7 +29,6 @@ public class MyTunesController {
     private int valgtTid;
     //Teksten som skrives i søgefeltet
     private final SearchMetoder shm = new SearchMetoder();
-
 
     @FXML
     protected TableColumn<Song, String> artistSongs;

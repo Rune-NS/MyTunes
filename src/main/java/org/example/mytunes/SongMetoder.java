@@ -209,6 +209,10 @@ public class SongMetoder {
             mtc.songs.add(0, s1);
             mtc.songsTable.getSelectionModel().select(s1);
         }
+
+        mtc.songsTable.refresh();
+        mtc.songsOnPlaylistTable.refresh();
+
     }
 
     protected void songDelete(MyTunesController mtc) {
@@ -227,6 +231,9 @@ public class SongMetoder {
         if (result.isPresent() && result.get() == ButtonType.YES) {
             mtc.songs.remove(selectedIndex);
         }
-    }
 
+        mtc.songsTable.refresh();
+        mtc.songsOnPlaylistTable.refresh();
+
+    }
 }
