@@ -78,10 +78,6 @@ public class MyTunesController {
     @FXML
     protected Slider volumeSlider;
 
-    //Tom constructor skal være der!
-    public MyTunesController() {
-    }
-
     //Volume slider og media player
     @FXML
     public void initialize() {
@@ -303,7 +299,7 @@ public class MyTunesController {
         }
     }
 
-    //Søgefuntion del 2
+    //Søgefuntion del 2, del 1 ligger i SearchMetoder
     @FXML
     void search(ActionEvent event) {
         shm.search(this);

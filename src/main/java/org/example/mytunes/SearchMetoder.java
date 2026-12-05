@@ -8,32 +8,18 @@ public class SearchMetoder {
     private String søgtekst;
     private FilteredList<Song> filtreredeSong;
     private SortedList<Song> sorteredeSong;
-    private Song valgtSong = null;
 
     protected void filters (MyTunesController mtc) {
-        filtreredeSong = new FilteredList<>(mtc.songs, s -> true);
-        mtc.songsTable.getSelectionModel().selectedItemProperty().addListener(
-                (observable, gammelValgt, nyValgt) -> {
-                    valgtSong = nyValgt;
-                    opdaterSongFilterTitel();
-                    opdaterSongFilterArtist();
-                    opdaterSongFilterCategory();
-                }
-        );
-
-        //filtrere og sortere Songs efter hvad der er skrvet i søge feltet
+        //Opratter filtered og sorted lister til sangene
         filtreredeSong = new FilteredList<>(mtc.songs, s -> true);
         sorteredeSong = new SortedList<>(filtreredeSong);
         sorteredeSong.comparatorProperty().bind(mtc.songsTable.comparatorProperty());
         mtc.songsTable.setItems(sorteredeSong);
     }
-
+    //Når man trygger på søg knappen trækkes det som står i søgefeltet ud og køres gennem filteret.
     protected void search(MyTunesController mtc) {
         søgtekst = mtc.searchTextField.getText().toLowerCase().trim();
-        opdaterSongFilterTitel();
-        opdaterSongFilterArtist();
-        opdaterSongFilterCategory();
-        søg(søgtekst, mtc);
+        opdaterSongFilter();
     }
 
     //Når man trykker på "hus" knappen så nulstilles søgningen
@@ -41,46 +27,23 @@ public class SearchMetoder {
         søgtekst = "";
         mtc.searchTextField.clear();
         mtc.songsTable.getSelectionModel().clearSelection();
-        opdaterSongFilterTitel();
-        opdaterSongFilterArtist();
-        opdaterSongFilterCategory();
-    }
+        opdaterSongFilter();
 
-    protected void opdaterSongFilterTitel() {
+    }
+    /*
+    Vi tjekker om der er skrvet noget i søgefeltet,
+    Vis der ikke er så sker der ikke noget.
+    Vis der er så tjekker vi om det som ståd i søgefeltet passer med en af sangenes title, artist eller den kategori musiken er i.
+     */
+    protected void opdaterSongFilter() {
         filtreredeSong.setPredicate(s -> {
-            boolean songOk = (valgtSong == null) || s.getSongObjekt() == valgtSong;
-            boolean titelOk = s.getTitle().toLowerCase().contains(søgtekst);
-            return songOk && titelOk;
-        });
-    }
-
-    protected void opdaterSongFilterArtist() {
-        filtreredeSong.setPredicate(s -> {
-            boolean songOk = (valgtSong == null) || s.getSongObjekt() == valgtSong;
-            boolean artistOk = s.getArtist().toLowerCase().contains(søgtekst);
-            return songOk && artistOk;
-        });
-    }
-
-    protected void opdaterSongFilterCategory() {
-        filtreredeSong.setPredicate(s -> {
-            boolean songOk = (valgtSong == null) || s.getSongObjekt() == valgtSong;
-            boolean categoryOk = s.getCategory().toLowerCase().contains(søgtekst);
-            return songOk && categoryOk;
-        });
-    }
-
-    protected boolean søg(String søgtekst, MyTunesController mtc) {
-        for (Song s : mtc.songs) {
-            if (s.getTitle().toLowerCase().contains(søgtekst)) {
-                return true;
-            } else if (s.getArtist().toLowerCase().contains(søgtekst)) {
-                return  true;
-            } else if (s.getCategory().toLowerCase().contains(søgtekst)) {
+            if (søgtekst == null) {
                 return true;
             }
-        }
-        return false;
+            boolean titelOk = s.getTitle().toLowerCase().startsWith(søgtekst);
+            boolean artistOk = s.getArtist().toLowerCase().startsWith(søgtekst);
+            boolean categoryOk = s.getCategory().toLowerCase().startsWith(søgtekst);
+            return titelOk || artistOk || categoryOk;
+        });
     }
-
 }
