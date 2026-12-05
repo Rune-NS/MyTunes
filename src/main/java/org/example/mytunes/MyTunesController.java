@@ -164,9 +164,16 @@ public class MyTunesController {
 
     }
 
-    //Ændrer sekunder til minutter og sekunder (m:ss)
+    //Ændrer sekunder til timer, minutter og sekunder (tt:mm:ss) eller til minutter og sekunder (m:ss) alt efter hvor meget tid der er.
     protected String formatTime(int seconds) {
-        return String.format("%d:%02d", seconds / 60, seconds % 60);
+        int timer = seconds / 3600;
+        int minutter = (seconds % 3600) / 60;
+        int secunder = seconds % 60;
+
+        if (timer > 0) {
+            return String.format("%02d:%02d:%02d", timer, minutter, secunder);
+        } else
+            return String.format("%d:%02d", minutter, secunder);
     }
 
     @FXML
