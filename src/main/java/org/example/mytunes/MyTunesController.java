@@ -10,7 +10,7 @@ import javafx.scene.control.*;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.MediaPlayer.Status;
-import java.io.File;
+import java.io.*;
 
 public class MyTunesController {
 
@@ -80,7 +80,10 @@ public class MyTunesController {
 
     //Volume slider og media player
     @FXML
-    public void initialize() {
+    public void initialize() throws IOException, ClassNotFoundException {
+
+        læs();
+
         //sætter standard value
         volumeSlider.setValue(25);
         volumeSlider.valueProperty().addListener((obs, oldVal, newValu) ->{
@@ -345,5 +348,51 @@ public class MyTunesController {
         alert.setHeaderText(null);
         alert.setContentText(besked);
         alert.showAndWait();
+    }
+
+    public void læs() throws IOException, ClassNotFoundException {
+        FileInputStream fileInputStream = new FileInputStream("MyTunes.txt");
+        ObjectInputStream objectInputStream = new ObjectInputStream(fileInputStream);
+
+        int antal = objectInputStream.readInt();
+        for (int i = 0; i < antal; i++) {
+            Playlist pl = (Playlist) objectInputStream.readObject();
+            playlists.add(pl);
+        }
+
+        int antalSongs = objectInputStream.readInt();
+        for (int i = 0; i < antalSongs; i++) {
+            Song s = (Song) objectInputStream.readObject();
+            songs.add(s);
+        }
+
+        System.out.println("Der er indlæst " + playlists.size() + " playlister.\n");
+        System.out.println("Der er indlæst " + songs.size() + " songs.\n");
+
+        objectInputStream.close();
+    }
+
+    public void gem() throws IOException {
+        FileOutputStream fileOutputStream = new FileOutputStream("MyTunes.txt");
+        ObjectOutputStream objectOutputStream = new ObjectOutputStream(fileOutputStream);
+
+        // Udskriv først antal poster til filen - så står det i filen hvor mange poster der skal læses ind.
+
+        objectOutputStream.writeInt(playlists.size());
+        for (Playlist pl : playlists) {
+            objectOutputStream.writeObject(pl);
+            System.out.println(pl);
+        }
+        System.out.println("Der er udskrevet " + playlists.size() + " poster.\n");
+
+        objectOutputStream.writeInt(songs.size());
+        for (Song s : songs) {
+            objectOutputStream.writeObject(s);
+            System.out.println(s);
+        }
+        System.out.println("Der er udskrevet " + songs.size() + " poster.\n");
+
+        objectOutputStream.flush();
+        objectOutputStream.close();
     }
 }

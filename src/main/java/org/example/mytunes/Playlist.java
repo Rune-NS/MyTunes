@@ -1,9 +1,11 @@
 package org.example.mytunes;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 
-public class Playlist {
+public class Playlist implements Serializable {
 
+    private final long serialVersionUID = 2L;
     private String name;
     private int totalDuration;
     private ArrayList<Song> playlistSongs = new ArrayList<>();

@@ -51,7 +51,7 @@
                   </Label>
                   <TableView fx:id="playlistsTable" prefHeight="670.0" prefWidth="512.0">
                     <columns>
-                      <TableColumn fx:id="namePlaylists" prefWidth="170.66" text="Name" />
+                      <TableColumn fx:id="namePlaylists" prefWidth="70.0" text="Name" />
                       <TableColumn fx:id="songsPlaylists" prefWidth="170.66" text="Songs" />
                         <TableColumn fx:id="timePlaylists" prefWidth="170.66" text="Time" />
                     </columns>
@@ -85,10 +85,10 @@
                         <Insets left="10.0" top="20.0" />
                      </VBox.margin>
                   </Label>
-                  <TableView fx:id="songsOnPlaylistTable" prefHeight="496.0" prefWidth="491.0">
+                  <TableView fx:id="songsOnPlaylistTable" prefHeight="470.0" prefWidth="200.0">
                     <columns>
                       <TableColumn fx:id="numberSongsOnPlaylists" prefWidth="75.0" text="Number" />
-                      <TableColumn fx:id="nameSongsOnPlaylists" prefWidth="425.0" text="Name" />
+                      <TableColumn fx:id="nameSongsOnPlaylists" prefWidth="335.0" text="Name" />
                     </columns>
                      <VBox.margin>
                         <Insets left="10.0" right="10.0" top="20.0" />
