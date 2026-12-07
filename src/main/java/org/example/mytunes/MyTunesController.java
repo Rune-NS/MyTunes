@@ -14,20 +14,21 @@ import java.io.*;
 
 public class MyTunesController {
 
+    //Hvad er det??
     private Label welcomeText;
-    //den fil brugeren vælger
+    // den tid som Jaudiotagger trækker ud af den valgt fil
+    private int valgtTid;
+    //Den fil brugeren vælger
     private File valgt;
     private MediaPlayer mp;
     private boolean stopRequested = false;
     private boolean atEndOfMedia = false;
-    //listerne som holder henholdsvis alle sange og playlister
+    //listerne som holder henholdsvis alle sange og playlister, samt referace til deres metoder.
     protected final ObservableList<Song> songs = FXCollections.observableArrayList();
     private final SongMetoder sm = new SongMetoder();
     protected final ObservableList<Playlist> playlists = FXCollections.observableArrayList();
     private final PlaylistMetoder pm = new PlaylistMetoder();
-    // den tid som Jaudiotagger trækker ud af den valgt fil
-    private int valgtTid;
-    //Teksten som skrives i søgefeltet
+    //Referancen til søge og serialization metoder.
     private final SearchMetoder shm = new SearchMetoder();
     private final Serialization sz = new Serialization();
 
@@ -169,6 +170,7 @@ public class MyTunesController {
     }
 
     //Ændrer sekunder til timer, minutter og sekunder (tt:mm:ss) eller til minutter og sekunder (m:ss) alt efter hvor meget tid der er.
+    //Dividere sekunderne på filen (Fra Jaudiotagger) ud for at finde du af hvad der er i timer, minutter og secunder.
     protected String formatTime(int seconds) {
         int timer = seconds / 3600;
         int minutter = (seconds % 3600) / 60;
@@ -176,8 +178,9 @@ public class MyTunesController {
 
         if (timer > 0) {
             return String.format("%02d:%02d:%02d", timer, minutter, secunder);
-        } else
+        } else {
             return String.format("%d:%02d", minutter, secunder);
+        }
     }
 
     @FXML
@@ -185,7 +188,6 @@ public class MyTunesController {
         //playPause ligger i initialize
     }
 
-    //Lukker programmet
     @FXML
     void closeMyTunes(ActionEvent event) {
         Platform.exit();
@@ -310,7 +312,7 @@ public class MyTunesController {
         }
     }
 
-    //Søgefuntion del 2, del 1 ligger i SearchMetoder
+    //Søgefuntion del 2, del 1 ligger i SearchMetoder. Tager det man har skrevet i søgefeltet og sammenligner det med navne, artister og kategorier på sange.
     @FXML
     void search(ActionEvent event) {
         shm.search(this);
@@ -322,13 +324,11 @@ public class MyTunesController {
         shm.resetFilters(this);
     }
 
-    //Slette, Redigere og opratte song funktioner
     @FXML
     void songsDelete(ActionEvent event) {
         sm.songDelete(this);
     }
 
-    //Gør at man kan ændre en sangs navn, kategori, og hvilken lydfil den bruger
     @FXML
     void songsEdit(ActionEvent event)  {
         sm.songEdit(this);

@@ -5,9 +5,10 @@ import java.io.*;
 public class Serialization {
 
     public void læs(MyTunesController mtc) throws IOException, ClassNotFoundException {
+        //Finder filen som skal læses.
         FileInputStream fileInputStream = new FileInputStream("MyTunes.txt");
         ObjectInputStream objectInputStream = new ObjectInputStream(fileInputStream);
-
+        //Trækker playlister og sange ud efter det antalet som vi gemte i filen efter vi havde skrvet alt ind.
         int antal = objectInputStream.readInt();
         for (int i = 0; i < antal; i++) {
             Playlist pl = (Playlist) objectInputStream.readObject();
@@ -27,11 +28,11 @@ public class Serialization {
     }
 
     public void gem(MyTunesController mtc) throws IOException {
+        //Opratter en fil som man kan gemme playlister og snage i.
         FileOutputStream fileOutputStream = new FileOutputStream("MyTunes.txt");
         ObjectOutputStream objectOutputStream = new ObjectOutputStream(fileOutputStream);
 
-        // Udskriv først antal poster til filen - så står det i filen hvor mange poster der skal læses ind.
-
+        //ligger sangene ned i filen, og udskriv antal poster til filen - så står det i filen hvor mange poster der skal læses ind.
         objectOutputStream.writeInt(mtc.playlists.size());
         for (Playlist pl : mtc.playlists) {
             objectOutputStream.writeObject(pl);

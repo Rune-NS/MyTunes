@@ -11,7 +11,6 @@ import org.jaudiotagger.audio.exceptions.CannotReadException;
 import org.jaudiotagger.audio.exceptions.InvalidAudioFrameException;
 import org.jaudiotagger.audio.exceptions.ReadOnlyFileException;
 import org.jaudiotagger.tag.TagException;
-
 import java.io.File;
 import java.io.IOException;
 import java.util.Optional;
@@ -56,15 +55,15 @@ public class SongMetoder {
             File fil = filechooser.showOpenDialog(b.getScene().getWindow());
             if (fil != null) {
                 try {
-                    //trækker lydfilen ud og finde dens længde
+                    //trækker lydfilen ud og finde dens længde (Jaudiotagger)
                     AudioFile lydfil = AudioFileIO.read(fil);
                     AudioHeader header = lydfil.getAudioHeader();
-                    //omregner den fra sekunder til formateret tid fx 0:00
+                    //omregner den fra sekunder til formateret tid 0:00
                     int sekunder = header.getTrackLength();
                     valgtTid = sekunder;
                     this.valgt = fil;
                     timefelt.setText(mtc.formatTime(valgtTid));
-                    //Skal bruge alle 5 catch (Krav fra Jaudiotagger)
+                    //Skal bruge alle 5 Exception (Krav fra Jaudiotagger)
                 } catch (CannotReadException | IOException | TagException | ReadOnlyFileException |
                          InvalidAudioFrameException e) {
                     mtc.visFejl("File could not be read.");

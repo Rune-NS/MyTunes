@@ -14,7 +14,6 @@ public class Song implements Serializable {
     private Playlist playlist;
     private Song song;
 
-
     public Song(String title, String artist, String category, int duration, String musik) {
         this.title = title;
         this.artist = artist;

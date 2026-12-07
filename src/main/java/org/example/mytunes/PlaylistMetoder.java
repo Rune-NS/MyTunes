@@ -7,7 +7,6 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Optional;
