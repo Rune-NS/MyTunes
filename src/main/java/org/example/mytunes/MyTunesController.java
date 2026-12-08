@@ -14,8 +14,6 @@ import java.io.*;
 
 public class MyTunesController {
 
-    //Hvad er det??
-    private Label welcomeText;
     // den tid som Jaudiotagger trækker ud af den valgt fil
     private int valgtTid;
     //Den fil brugeren vælger
