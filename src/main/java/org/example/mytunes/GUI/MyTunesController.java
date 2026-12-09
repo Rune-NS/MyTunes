@@ -50,7 +50,7 @@ public class MyTunesController {
     protected TableColumn<Song, String> numberSongsOnPlaylists;
 
     @FXML
-    protected Button playPauseButten;
+    protected Button playPauseButton;
 
     @FXML
     protected TableView<Playlist> playlistsTable;
@@ -98,7 +98,7 @@ public class MyTunesController {
         });
 
         //Styrer play/pause
-        playPauseButten.setOnAction(e -> {
+        playPauseButton.setOnAction(e -> {
             if (mp == null) {
                 return;
             }
@@ -148,7 +148,7 @@ public class MyTunesController {
         });
 
         //Listener på "Songs" table, altså der hvor alle sangene ligger
-        //obs = den property som bliver observed
+        //obs = den property som bliver observeret
         //oldSong = den forrige sang man valgte
         //newSong = den nuværende og nyeste sang man har valgt
         songsTable.getSelectionModel().selectedItemProperty().addListener((obs, oldSong, newSong) -> {
@@ -245,26 +245,27 @@ public class MyTunesController {
             return;
         }
 
-        //Laver en ny mediaplayer hver gang du highlighter en ny sang
+        //Laver en ny mediaplayer ud fra filens URL, og sætter lydstyrken med det samme
         mp = new MediaPlayer(new Media(file.toURI().toString()));
         mp.setVolume(volumeSlider.getValue() / 100.0);
 
-        //Styrer at knappen ændrer udseende når man klikker på den, og om den afspiller noget
-        mp.setOnPlaying(() -> playPauseButten.setText("⏸"));
-        mp.setOnPaused(() -> playPauseButten.setText("▶"));
-        mp.setOnStopped(() -> playPauseButten.setText("▶"));
+        //Styrer at knappen ændrer udseende når man klikker på den
+        //Udseendet ændres alt afhængigt af om der bliver afspiller noget eller ej
+        mp.setOnPlaying(() -> playPauseButton.setText("⏸"));
+        mp.setOnPaused(() -> playPauseButton.setText("▶"));
+        mp.setOnStopped(() -> playPauseButton.setText("▶"));
         mp.setOnEndOfMedia(() -> {
             if (hasNextSong()) {
                 nextSong(null);
             } else {
                 mp.stop();
-                playPauseButten.setText("▶");
+                playPauseButton.setText("▶");
             }
         });
 
         //Opdaterer navnet på teksten alt efter hvad titlen på den sang du har highlighted er
         currentlyPlayingName.setText(song.getTitle());
-        playPauseButten.setText("▶");
+        playPauseButton.setText("▶");
     }
 
     @FXML
