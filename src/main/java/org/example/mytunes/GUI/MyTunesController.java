@@ -360,6 +360,7 @@ public class MyTunesController {
 
     private boolean hasNextSong() {
         TableView<Song> table;
+        //Tjekker hvilket table brugeren har klikket på
         if (songsOnPlaylistTable.getSelectionModel().getSelectedIndex() >= 0) {
             table = songsOnPlaylistTable;
         } else if (songsTable.getSelectionModel().getSelectedIndex() >= 0) {
@@ -367,6 +368,7 @@ public class MyTunesController {
         } else {
             return false;
         }
+        //Tjekker om der er en sang efter den nuværende sang
         int index = table.getSelectionModel().getSelectedIndex();
         return index < table.getItems().size() - 1;
     }
