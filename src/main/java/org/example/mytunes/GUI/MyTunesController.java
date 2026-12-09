@@ -253,7 +253,14 @@ public class MyTunesController {
         mp.setOnPlaying(() -> playPauseButten.setText("⏸"));
         mp.setOnPaused(() -> playPauseButten.setText("▶"));
         mp.setOnStopped(() -> playPauseButten.setText("▶"));
-        mp.setOnEndOfMedia(() -> nextSong(null));
+        mp.setOnEndOfMedia(() -> {
+            if (hasNextSong()) {
+                nextSong(null);
+            } else {
+                mp.stop();
+                playPauseButten.setText("▶");
+            }
+        });
 
         //Opdaterer navnet på teksten alt efter hvad titlen på den sang du har highlighted er
         currentlyPlayingName.setText(song.getTitle());
@@ -341,15 +348,26 @@ public class MyTunesController {
         sm.songNew(this);
     }
 
-    /*
-    Den her metode bruges når brugeren vælger en fil som er ugyldig.
-    Så fanges den og brugeren får vist en besked som man skriver i parametrene.
-    */
+    //Den her metode bruges når brugeren vælger en fil som er ugyldig.
+    //Så fanges den og brugeren får vist en besked som man skriver i parametrene.
     public void visFejl(String besked) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("ERROR");
         alert.setHeaderText(null);
         alert.setContentText(besked);
         alert.showAndWait();
+    }
+
+    private boolean hasNextSong() {
+        TableView<Song> table;
+        if (songsOnPlaylistTable.getSelectionModel().getSelectedIndex() >= 0) {
+            table = songsOnPlaylistTable;
+        } else if (songsTable.getSelectionModel().getSelectedIndex() >= 0) {
+            table = songsTable;
+        } else {
+            return false;
+        }
+        int index = table.getSelectionModel().getSelectedIndex();
+        return index < table.getItems().size() - 1;
     }
 }

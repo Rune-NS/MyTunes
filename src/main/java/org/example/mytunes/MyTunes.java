@@ -21,7 +21,7 @@ public class MyTunes extends Application {
         stage.show();
     }
 
-    //Når programmet lukkes gøre gem metoden, som gemmer sange og playlister.
+    //Når programmet lukkes kører gem metoden, som gemmer sange og playlister.
     public void stop() throws IOException {
         Serialization s = new Serialization();
         s.gem(fxmlLoader.getController());
