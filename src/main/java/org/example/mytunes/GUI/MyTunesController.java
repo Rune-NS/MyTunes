@@ -1,4 +1,4 @@
-package org.example.mytunes;
+package org.example.mytunes.GUI;
 
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
@@ -10,6 +10,10 @@ import javafx.scene.control.*;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.MediaPlayer.Status;
+import org.example.mytunes.Lagring.Serialization;
+import org.example.mytunes.Logik.Playlist;
+import org.example.mytunes.Logik.Song;
+
 import java.io.*;
 
 public class MyTunesController {
@@ -22,9 +26,9 @@ public class MyTunesController {
     private boolean stopRequested = false;
     private boolean atEndOfMedia = false;
     //listerne som holder henholdsvis alle sange og playlister, samt referace til deres metoder.
-    protected final ObservableList<Song> songs = FXCollections.observableArrayList();
+    public final ObservableList<Song> songs = FXCollections.observableArrayList();
     private final SongMetoder sm = new SongMetoder();
-    protected final ObservableList<Playlist> playlists = FXCollections.observableArrayList();
+    public final ObservableList<Playlist> playlists = FXCollections.observableArrayList();
     private final PlaylistMetoder pm = new PlaylistMetoder();
     //Referancen til søge og serialization metoder.
     private final SearchMetoder shm = new SearchMetoder();

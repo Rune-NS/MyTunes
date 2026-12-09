@@ -1,9 +1,11 @@
-package org.example.mytunes;
+package org.example.mytunes.GUI;
 
 import javafx.application.Platform;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
+import org.example.mytunes.Logik.Song;
+import org.example.mytunes.Logik.UgyldigFilException;
 import org.jaudiotagger.audio.AudioFile;
 import org.jaudiotagger.audio.AudioFileIO;
 import org.jaudiotagger.audio.AudioHeader;
