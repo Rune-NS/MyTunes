@@ -148,7 +148,7 @@ public class MyTunesController {
         });
 
         //Listener på "Songs" table, altså der hvor alle sangene ligger
-        //obs = den property som bliver observed
+        //obs = den property som bliver observeret
         //oldSong = den forrige sang man valgte
         //newSong = den nuværende og nyeste sang man har valgt
         songsTable.getSelectionModel().selectedItemProperty().addListener((obs, oldSong, newSong) -> {
