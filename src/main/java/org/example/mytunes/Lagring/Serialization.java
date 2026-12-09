@@ -1,4 +1,8 @@
-package org.example.mytunes;
+package org.example.mytunes.Lagring;
+
+import org.example.mytunes.GUI.MyTunesController;
+import org.example.mytunes.Logik.Playlist;
+import org.example.mytunes.Logik.Song;
 
 import java.io.*;
 

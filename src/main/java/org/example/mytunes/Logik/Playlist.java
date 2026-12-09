@@ -1,4 +1,4 @@
-package org.example.mytunes;
+package org.example.mytunes.Logik;
 
 import java.io.Serializable;
 import java.util.ArrayList;

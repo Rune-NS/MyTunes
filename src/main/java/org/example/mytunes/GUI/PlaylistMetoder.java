@@ -1,4 +1,4 @@
-package org.example.mytunes;
+package org.example.mytunes.GUI;
 
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
@@ -7,6 +7,8 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
+import org.example.mytunes.Logik.Playlist;
+import org.example.mytunes.Logik.Song;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Optional;

@@ -1,7 +1,8 @@
-package org.example.mytunes;
+package org.example.mytunes.GUI;
 
 import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
+import org.example.mytunes.Logik.Song;
 
 public class SearchMetoder {
 
