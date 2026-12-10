@@ -1,4 +1,4 @@
-package org.example.mytunes.Logik;
+package org.example.mytunes;
 
 public class UgyldigFilException extends Exception {
 

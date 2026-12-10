@@ -5,7 +5,7 @@ import java.util.ArrayList;
 
 public class Playlist implements Serializable {
 
-    private final long serialVersionUID = 2L;
+    private static final long serialVersionUID = 2L;
     private String name;
     private int totalDuration;
     private ArrayList<Song> playlistSongs = new ArrayList<>();

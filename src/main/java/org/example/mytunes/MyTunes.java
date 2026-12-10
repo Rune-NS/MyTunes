@@ -7,7 +7,7 @@ import javafx.stage.Stage;
 import org.example.mytunes.Lagring.Serialization;
 
 import java.io.IOException;
-
+//Tjek at alle metoder og variabler har public eller private!!
 public class MyTunes extends Application {
 
     FXMLLoader fxmlLoader = new FXMLLoader();

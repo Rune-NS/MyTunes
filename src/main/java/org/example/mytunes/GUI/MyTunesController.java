@@ -31,56 +31,56 @@ public class MyTunesController {
     public final ObservableList<Playlist> playlists = FXCollections.observableArrayList();
     private final PlaylistMetoder pm = new PlaylistMetoder();
     //Referancen til søge og serialization metoder.
-    private final SearchMetoder shm = new SearchMetoder();
+    private final SearchMetoder shm = new SearchMetoder(); //skal de med i uml???
     private final Serialization sz = new Serialization();
 
     @FXML
-    protected TableColumn<Song, String> artistSongs;
+    public TableColumn<Song, String> artistSongs;
 
     @FXML
-    protected TableColumn<Song, String> categorySongs;
+    public TableColumn<Song, String> categorySongs;
 
     @FXML
-    protected TableColumn<Playlist, String> namePlaylists;
+    public TableColumn<Playlist, String> namePlaylists;
 
     @FXML
-    protected TableColumn<Song, String> nameSongsOnPlaylists;
+    public TableColumn<Song, String> nameSongsOnPlaylists;
 
     @FXML
-    protected TableColumn<Song, String> numberSongsOnPlaylists;
+    public TableColumn<Song, String> numberSongsOnPlaylists;
 
     @FXML
-    protected Button playPauseButton;
+    public Button playPauseButton;
 
     @FXML
-    protected TableView<Playlist> playlistsTable;
+    public TableView<Playlist> playlistsTable;
 
     @FXML
-    protected TableView<Song> songsOnPlaylistTable;
+    public TableView<Song> songsOnPlaylistTable;
 
     @FXML
-    protected TableColumn<Playlist, String> songsPlaylists;
+    public TableColumn<Playlist, String> songsPlaylists;
 
     @FXML
-    protected Label currentlyPlayingName;
+    public Label currentlyPlayingName;
 
     @FXML
-    protected TableView<Song> songsTable;
+    public TableView<Song> songsTable;
 
     @FXML
-    protected TextField searchTextField;
+    public TextField searchTextField;
 
     @FXML
-    protected TableColumn<Playlist, String> timePlaylists;
+    public TableColumn<Playlist, String> timePlaylists;
 
     @FXML
-    protected TableColumn<Song, String> timeSongs;
+    public TableColumn<Song, String> timeSongs;
 
     @FXML
-    protected TableColumn<Song, String> titleSongs;
+    public TableColumn<Song, String> titleSongs;
 
     @FXML
-    protected Slider volumeSlider;
+    public Slider volumeSlider;
 
     //Volume slider og media player
     @FXML
@@ -173,7 +173,7 @@ public class MyTunesController {
 
     //Ændrer sekunder til timer, minutter og sekunder (tt:mm:ss) eller til minutter og sekunder (m:ss) alt efter hvor meget tid der er.
     //Dividere sekunderne på filen (Fra Jaudiotagger) ud for at finde du af hvad der er i timer, minutter og secunder.
-    protected String formatTime(int seconds) {
+    public String formatTime(int seconds) {
         int timer = seconds / 3600;
         int minutter = (seconds % 3600) / 60;
         int secunder = seconds % 60;

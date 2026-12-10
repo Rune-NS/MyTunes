@@ -16,7 +16,7 @@ import java.util.Optional;
 public class PlaylistMetoder {
 
     //Gør at man kan slette en playliste
-    protected void deletePlaylist(MyTunesController mtc) {
+    public void deletePlaylist(MyTunesController mtc) {
         int selectedIndex = mtc.playlistsTable.getSelectionModel().getSelectedIndex();
 
         if (selectedIndex < 0) {
@@ -35,7 +35,7 @@ public class PlaylistMetoder {
     }
 
     //Gør at man kan ændre på en playlistes navn
-    protected void editPlaylist(MyTunesController mtc) {
+    public void editPlaylist(MyTunesController mtc) {
         Playlist selected = mtc.playlistsTable.getSelectionModel().getSelectedItem();
 
         if (selected == null) {
@@ -79,7 +79,7 @@ public class PlaylistMetoder {
         }
     }
 
-    protected void newPlaylist(MyTunesController mtc) {
+    public void newPlaylist(MyTunesController mtc) {
         Dialog<ButtonType> dialogvindue = new Dialog<>();
         dialogvindue.setTitle("Add Playlist");
         dialogvindue.setHeaderText("New Playlist");
@@ -106,7 +106,7 @@ public class PlaylistMetoder {
     }
 
     //Tilføjer den valgte sang til den valgte playliste
-    protected void songsOnPlayListAdd(MyTunesController mtc) {
+    public void songsOnPlayListAdd(MyTunesController mtc) {
         Playlist p = mtc.playlistsTable.getSelectionModel().getSelectedItem();
         Song s = mtc.songsTable.getSelectionModel().getSelectedItem();
 
@@ -119,7 +119,7 @@ public class PlaylistMetoder {
     }
 
     //Sørger for at man kan slette sange fra en playliste, med alerts som sørger for at brugeren er sikker
-    protected void songsOnPlaylistDelete(MyTunesController mtc) {
+    public void songsOnPlaylistDelete(MyTunesController mtc) {
         Playlist p = mtc.playlistsTable.getSelectionModel().getSelectedItem();
         Song s = mtc.songsOnPlaylistTable.getSelectionModel().getSelectedItem();
 
@@ -142,7 +142,7 @@ public class PlaylistMetoder {
     }
 
     //Sørger for at man kan rykke sange op i playlisten
-    protected void songUp(MyTunesController mtc) {
+    public void songUp(MyTunesController mtc) {
         Playlist p = mtc.playlistsTable.getSelectionModel().getSelectedItem();
         int index = mtc.songsOnPlaylistTable.getSelectionModel().getSelectedIndex();
 
@@ -161,7 +161,7 @@ public class PlaylistMetoder {
     }
 
     //Sørger for at man kan rykke sange op i playlisten
-    protected void songDown(MyTunesController mtc) {
+    public void songDown(MyTunesController mtc) {
         Playlist p = mtc.playlistsTable.getSelectionModel().getSelectedItem();
         int index = mtc.songsOnPlaylistTable.getSelectionModel().getSelectedIndex();
 

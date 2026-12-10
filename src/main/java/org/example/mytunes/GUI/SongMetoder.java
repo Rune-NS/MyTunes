@@ -5,7 +5,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import org.example.mytunes.Logik.Song;
-import org.example.mytunes.Logik.UgyldigFilException;
+import org.example.mytunes.UgyldigFilException;
 import org.jaudiotagger.audio.AudioFile;
 import org.jaudiotagger.audio.AudioFileIO;
 import org.jaudiotagger.audio.AudioHeader;
@@ -22,7 +22,7 @@ public class SongMetoder {
     private File valgt;
     private int valgtTid;
 
-    protected void songNew(MyTunesController mtc) {
+    public void songNew(MyTunesController mtc) {
         //Stiller vinduet op med sine tekst felter og combobox
         //Henter den valgte fils tid og formatere den til mm:ss.
         this.valgt = null;
@@ -110,7 +110,7 @@ public class SongMetoder {
         }
     }
 
-    protected void songEdit(MyTunesController mtc) {
+    public void songEdit(MyTunesController mtc) {
         //Finder ud af hvilken sang man skal ændre i
         Song s1 = mtc.songsTable.getSelectionModel().getSelectedItem();
 
@@ -216,7 +216,7 @@ public class SongMetoder {
 
     }
 
-    protected void songDelete(MyTunesController mtc) {
+    public void songDelete(MyTunesController mtc) {
         int selectedIndex = mtc.songsTable.getSelectionModel().getSelectedIndex();
 
         if (selectedIndex < 0) {
